@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who is the Undercover</title>
+<meta name="description" content="The party word game. Find the undercover hiding among you, on one phone or on everyone's own phone.">
+<meta name="theme-color" content="#ff4b3e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Undercover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<clipPath id="cc"><circle cx="100" cy="100" r="96"/></clipPath>
+<symbol id="agent" viewBox="0 0 200 200">
+<circle cx="100" cy="100" r="96" fill="#ffd23f"/>
+<g clip-path="url(#cc)">
+<circle cx="150" cy="56" r="70" fill="#ffe486" opacity=".7"/>
+<path d="M26 212 Q34 166 100 164 Q166 166 174 212Z" fill="#1b1430"/>
+<path d="M100 164 L82 212 L100 198 L118 212Z" fill="#fff1ec"/>
+<path d="M100 170 L93 186 L100 204 L107 186Z" fill="#ff4b3e"/>
+<ellipse cx="100" cy="120" rx="44" ry="50" fill="#fff1ec"/>
+<path d="M104 72 Q144 78 144 120 Q144 160 110 169 Q134 142 132 112 Q129 86 104 72Z" fill="#f0d2c7"/>
+<path d="M54 112 Q100 94 146 112 Q150 134 126 136 Q110 136 100 126 Q90 136 74 136 Q50 134 54 112Z" fill="#ff4b3e"/>
+<path d="M56 113 Q100 97 144 113" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5"/>
+<ellipse cx="78" cy="118" rx="10" ry="7" fill="#fff"/>
+<ellipse cx="122" cy="118" rx="10" ry="7" fill="#fff"/>
+<circle cx="84" cy="119" r="4.6" fill="#1b1430"/>
+<circle cx="128" cy="119" r="4.6" fill="#1b1430"/>
+<path d="M88 150 Q101 157 115 147" fill="none" stroke="#1b1430" stroke-width="4" stroke-linecap="round"/>
+<path d="M48 82 Q52 30 100 28 Q148 30 152 82Z" fill="#1b1430"/>
+<path d="M50 70 Q100 62 150 70 L151 81 Q100 73 49 81Z" fill="#ff4b3e"/>
+<ellipse cx="100" cy="84" rx="80" ry="13" fill="#1b1430"/>
+<path d="M30 82 Q100 68 170 82" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
+<path d="M68 42 Q84 33 100 33" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="4" stroke-linecap="round"/>
+</g>
+</symbol>
+</defs>
+</svg>
+<main id="app"><p class="lead">Loading the game…</p></main>
+<noscript><p style="padding:16px">This game needs JavaScript turned on.</p></noscript>
+<script src="vendor/peerjs.min.js" defer></script>
+<script src="vendor/qrcode.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
