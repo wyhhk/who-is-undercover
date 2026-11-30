@@ -20,7 +20,7 @@ A party word game for 3 to 12 players. Most players share a secret word; the und
 - Plain HTML, CSS and JavaScript; no build step. Hosted on GitHub Pages.
 - Own-phone mode uses [PeerJS](https://peerjs.com/) (WebRTC). The host's phone is the referee: it deals the words and sends each player only their own word. PeerJS's free public server is used only to help phones find each other.
 - The host's phone needs to keep the game open during play. If a player's connection drops, their phone reconnects on its own.
-- The word bank is 10 English pairs, made in advance by AI.
+- The word bank is 110 English pairs, made in advance by AI.
 
 ## Testing with a local server
 

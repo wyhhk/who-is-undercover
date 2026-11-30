@@ -2,8 +2,10 @@
 (() => {
 'use strict';
 
-/* ---------- Word bank: 10 pairs made in advance by AI ---------- */
+/* ---------- Word bank: 110 pairs made in advance by AI ----------
+   Keep the order: saved progress refers to pairs by position, so add new pairs at the end. */
 const PAIRS = [
+  // Original 10
   ['Drinks', 'Coffee', 'Tea'],
   ['Breakfast', 'Pancake', 'Waffle'],
   ['Big cats', 'Lion', 'Tiger'],
@@ -13,7 +15,118 @@ const PAIRS = [
   ['Hospital', 'Doctor', 'Nurse'],
   ['Rainy days', 'Umbrella', 'Raincoat'],
   ['Celebrations', 'Birthday party', 'Wedding'],
-  ['Cartoon pets', 'Snoopy', 'Garfield']
+  ['Cartoon pets', 'Snoopy', 'Garfield'],
+  // Food and drink
+  ['Japanese food', 'Sushi', 'Sashimi'],
+  ['Fast food', 'Hot dog', 'Hamburger'],
+  ['Dim sum', 'Dumpling', 'Spring roll'],
+  ['Chicken', 'Fried chicken', 'Chicken nuggets'],
+  ['Potatoes', 'French fries', 'Hash browns'],
+  ['Noodle soup', 'Ramen', 'Udon'],
+  ['Bakery', 'Croissant', 'Bagel'],
+  ['Cold treats', 'Ice cream', 'Milkshake'],
+  ['Baking', 'Cupcake', 'Muffin'],
+  ['Sweet snacks', 'Cookie', 'Brownie'],
+  ['Sour fruit', 'Lemon', 'Lime'],
+  ['Red fruit', 'Strawberry', 'Cherry'],
+  ['Tropical fruit', 'Mango', 'Papaya'],
+  ['Orchard fruit', 'Apple', 'Pear'],
+  ['Kitchen staples', 'Onion', 'Garlic'],
+  ['Fruit drinks', 'Juice', 'Smoothie'],
+  ['Café', 'Latte', 'Cappuccino'],
+  ['Sauces', 'Ketchup', 'Mustard'],
+  ['Spreads', 'Honey', 'Jam'],
+  ['Group meals', 'Hot pot', 'Barbecue'],
+  ['Staples', 'Rice', 'Noodles'],
+  ['Seasoning', 'Salt', 'Sugar'],
+  // Animals
+  ['Small pets', 'Rabbit', 'Hamster'],
+  ['Sea creatures', 'Dolphin', 'Shark'],
+  ['Cold places', 'Penguin', 'Polar bear'],
+  ['Farm animals', 'Horse', 'Donkey'],
+  ['Birds', 'Eagle', 'Owl'],
+  ['Insects', 'Butterfly', 'Moth'],
+  ['Pond life', 'Frog', 'Turtle'],
+  ['Primates', 'Monkey', 'Gorilla'],
+  ['Cuddly animals', 'Panda', 'Koala'],
+  ['Pests', 'Mosquito', 'Fly'],
+  ['Farm animals', 'Sheep', 'Goat'],
+  ['Safari', 'Giraffe', 'Zebra'],
+  // Home and everyday things
+  ['Furniture', 'Sofa', 'Armchair'],
+  ['Kitchen', 'Microwave', 'Oven'],
+  ['Bathroom', 'Toothbrush', 'Toothpaste'],
+  ['Bathroom', 'Soap', 'Shampoo'],
+  ['Cutlery', 'Spoon', 'Fork'],
+  ['Drinkware', 'Mug', 'Glass'],
+  ['Sharp things', 'Scissors', 'Knife'],
+  ['Security', 'Key', 'Password'],
+  ['Glass', 'Mirror', 'Window'],
+  ['Light', 'Candle', 'Lamp'],
+  ['Keeping cool', 'Fan', 'Air conditioner'],
+  ['Time', 'Clock', 'Calendar'],
+  // Places
+  ['Health', 'Hospital', 'Pharmacy'],
+  ['Books', 'Library', 'Bookshop'],
+  ['Shopping', 'Supermarket', 'Convenience store'],
+  ['Shows', 'Cinema', 'Theatre'],
+  ['Animals to visit', 'Zoo', 'Aquarium'],
+  ['Travel', 'Airport', 'Train station'],
+  ['Eating out', 'Restaurant', 'Food court'],
+  ['Places to stay', 'Hotel', 'Campsite'],
+  ['Culture', 'Museum', 'Art gallery'],
+  ['Education', 'School', 'University'],
+  // Jobs and people
+  ['Keeping safe', 'Police officer', 'Security guard'],
+  ['Emergencies', 'Firefighter', 'Paramedic'],
+  ['Teaching', 'Teacher', 'Coach'],
+  ['Restaurant jobs', 'Chef', 'Waiter'],
+  ['Flying', 'Pilot', 'Flight attendant'],
+  ['Music', 'Singer', 'Rapper'],
+  ['Haircuts', 'Hairdresser', 'Barber'],
+  ['Relationships', 'Boyfriend', 'Husband'],
+  // Transport
+  ['Two wheels', 'Bicycle', 'Scooter'],
+  ['Getting around', 'Taxi', 'Bus'],
+  ['Hong Kong rides', 'Tram', 'Cable car'],
+  ['On the water', 'Boat', 'Submarine'],
+  ['In the air', 'Plane', 'Helicopter'],
+  ['Wheels', 'Skateboard', 'Roller skates'],
+  // Sports and hobbies
+  ['Ball games', 'Football', 'Rugby'],
+  ['Racket sports', 'Tennis', 'Badminton'],
+  ['Board sports', 'Surfing', 'Skiing'],
+  ['Table games', 'Chess', 'Mahjong'],
+  ['Stretching', 'Yoga', 'Pilates'],
+  ['On foot', 'Running', 'Hiking'],
+  ['Live music', 'Karaoke', 'Concert'],
+  ['Art', 'Photography', 'Painting'],
+  // Entertainment and tech
+  ['Watching', 'Netflix', 'YouTube'],
+  ['Social media', 'Instagram', 'TikTok'],
+  ['Messaging', 'WhatsApp', 'WeChat'],
+  ['Devices', 'Laptop', 'Tablet'],
+  ['Sound', 'Headphones', 'Speaker'],
+  ['Fantasy stories', 'Harry Potter', 'Lord of the Rings'],
+  ['Superheroes', 'Superman', 'Batman'],
+  ['Games', 'Video game', 'Board game'],
+  // Nature and weather
+  ['Sky', 'Sunrise', 'Sunset'],
+  ['Weather', 'Snow', 'Rain'],
+  ['Storms', 'Typhoon', 'Thunderstorm'],
+  ['Space', 'Moon', 'Sun'],
+  ['Water', 'River', 'Lake'],
+  ['Landscape', 'Mountain', 'Volcano'],
+  // Clothes and accessories
+  ['Footwear', 'Sneakers', 'Slippers'],
+  ['Headwear', 'Cap', 'Helmet'],
+  ['Neckwear', 'Scarf', 'Tie'],
+  ['Eyes', 'Sunglasses', 'Contact lenses'],
+  ['Luggage', 'Backpack', 'Suitcase'],
+  ['Jewellery', 'Ring', 'Necklace'],
+  // Holidays and school
+  ['Holidays', 'Christmas', 'Chinese New Year'],
+  ['School', 'Exam', 'Homework']
 ];
 const SAMPLE = ['Alex', 'Ben', 'Chloe', 'Dan', 'Emma'];
 const ROLE = { civ: 'Civilian', uc: 'Undercover', white: 'Mr. White' };
@@ -166,7 +279,7 @@ ${L.names.map((nm, i) => `<div class="row"><span class="num">${i + 1}</span><inp
 <button type="button" class="add" data-a="ladd" ${n >= 12 ? 'disabled' : ''}>+ Add player</button>
 <p class="note">Sample names, tap to edit. 3 to 12 players.</p></section>
 <section class="panel">${settingsHtml(n, L.uc, L.white, 'l')}
-<div class="set"><div><b>Word bank</b><p class="note">10 pairs made in advance by AI, built in.</p></div><span class="left">${left ? left + ' left' : 'Reshuffles'}</span></div></section>
+<div class="set"><div><b>Word bank</b><p class="note">${PAIRS.length} pairs made in advance by AI, built in.</p></div><span class="left">${left ? left + ' left' : 'Reshuffles'}</span></div></section>
 <button type="button" class="go" data-a="lstart">Start game</button>${HOW}`;
   },
   deal() {
@@ -540,7 +653,7 @@ const OV = {
 <p class="note">Friends scan the QR code, or open the game and tap Join with this code.</p></section>
 <section class="panel"><h3>Players <span class="chip c-civ">${n}</span></h3>${players}${n < 3 ? '<p class="note">Waiting for at least 3 players.</p>' : ''}</section>
 <section class="panel">${settingsHtml(n, v.uc, v.white, 'o')}
-<div class="set"><div><b>Word bank</b><p class="note">10 pairs made in advance by AI.</p></div><span class="left">${v.left ? v.left + ' left' : 'Reshuffles'}</span></div></section>
+<div class="set"><div><b>Word bank</b><p class="note">${PAIRS.length} pairs made in advance by AI.</p></div><span class="left">${v.left ? v.left + ' left' : 'Reshuffles'}</span></div></section>
 <button type="button" class="go" data-a="ostart" ${n < 3 ? 'disabled' : ''}>Start game</button>`;
   },
   word() {
