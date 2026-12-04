@@ -1,136 +1,14 @@
-/* Who is the Undercover: one-phone mode (offline) and own-phone mode (PeerJS, host phone is the referee). */
+/* 誰是臥底 Who is the Undercover: one-phone mode (offline) and own-phone mode (PeerJS, host phone is the referee).
+   Bilingual: every phone picks its own language (中英 / 中文 / English); the word bank lives in words.js. */
 (() => {
 'use strict';
 
-/* ---------- Word bank: 110 pairs made in advance by AI ----------
-   Keep the order: saved progress refers to pairs by position, so add new pairs at the end. */
-const PAIRS = [
-  // Original 10
-  ['Drinks', 'Coffee', 'Tea'],
-  ['Breakfast', 'Pancake', 'Waffle'],
-  ['Big cats', 'Lion', 'Tiger'],
-  ['Music', 'Guitar', 'Violin'],
-  ['Places to swim', 'Beach', 'Swimming pool'],
-  ['Bedtime', 'Pillow', 'Blanket'],
-  ['Hospital', 'Doctor', 'Nurse'],
-  ['Rainy days', 'Umbrella', 'Raincoat'],
-  ['Celebrations', 'Birthday party', 'Wedding'],
-  ['Cartoon pets', 'Snoopy', 'Garfield'],
-  // Food and drink
-  ['Japanese food', 'Sushi', 'Sashimi'],
-  ['Fast food', 'Hot dog', 'Hamburger'],
-  ['Dim sum', 'Dumpling', 'Spring roll'],
-  ['Chicken', 'Fried chicken', 'Chicken nuggets'],
-  ['Potatoes', 'French fries', 'Hash browns'],
-  ['Noodle soup', 'Ramen', 'Udon'],
-  ['Bakery', 'Croissant', 'Bagel'],
-  ['Cold treats', 'Ice cream', 'Milkshake'],
-  ['Baking', 'Cupcake', 'Muffin'],
-  ['Sweet snacks', 'Cookie', 'Brownie'],
-  ['Sour fruit', 'Lemon', 'Lime'],
-  ['Red fruit', 'Strawberry', 'Cherry'],
-  ['Tropical fruit', 'Mango', 'Papaya'],
-  ['Orchard fruit', 'Apple', 'Pear'],
-  ['Kitchen staples', 'Onion', 'Garlic'],
-  ['Fruit drinks', 'Juice', 'Smoothie'],
-  ['Café', 'Latte', 'Cappuccino'],
-  ['Sauces', 'Ketchup', 'Mustard'],
-  ['Spreads', 'Honey', 'Jam'],
-  ['Group meals', 'Hot pot', 'Barbecue'],
-  ['Staples', 'Rice', 'Noodles'],
-  ['Seasoning', 'Salt', 'Sugar'],
-  // Animals
-  ['Small pets', 'Rabbit', 'Hamster'],
-  ['Sea creatures', 'Dolphin', 'Shark'],
-  ['Cold places', 'Penguin', 'Polar bear'],
-  ['Farm animals', 'Horse', 'Donkey'],
-  ['Birds', 'Eagle', 'Owl'],
-  ['Insects', 'Butterfly', 'Moth'],
-  ['Pond life', 'Frog', 'Turtle'],
-  ['Primates', 'Monkey', 'Gorilla'],
-  ['Cuddly animals', 'Panda', 'Koala'],
-  ['Pests', 'Mosquito', 'Fly'],
-  ['Farm animals', 'Sheep', 'Goat'],
-  ['Safari', 'Giraffe', 'Zebra'],
-  // Home and everyday things
-  ['Furniture', 'Sofa', 'Armchair'],
-  ['Kitchen', 'Microwave', 'Oven'],
-  ['Bathroom', 'Toothbrush', 'Toothpaste'],
-  ['Bathroom', 'Soap', 'Shampoo'],
-  ['Cutlery', 'Spoon', 'Fork'],
-  ['Drinkware', 'Mug', 'Glass'],
-  ['Sharp things', 'Scissors', 'Knife'],
-  ['Security', 'Key', 'Password'],
-  ['Glass', 'Mirror', 'Window'],
-  ['Light', 'Candle', 'Lamp'],
-  ['Keeping cool', 'Fan', 'Air conditioner'],
-  ['Time', 'Clock', 'Calendar'],
-  // Places
-  ['Health', 'Hospital', 'Pharmacy'],
-  ['Books', 'Library', 'Bookshop'],
-  ['Shopping', 'Supermarket', 'Convenience store'],
-  ['Shows', 'Cinema', 'Theatre'],
-  ['Animals to visit', 'Zoo', 'Aquarium'],
-  ['Travel', 'Airport', 'Train station'],
-  ['Eating out', 'Restaurant', 'Food court'],
-  ['Places to stay', 'Hotel', 'Campsite'],
-  ['Culture', 'Museum', 'Art gallery'],
-  ['Education', 'School', 'University'],
-  // Jobs and people
-  ['Keeping safe', 'Police officer', 'Security guard'],
-  ['Emergencies', 'Firefighter', 'Paramedic'],
-  ['Teaching', 'Teacher', 'Coach'],
-  ['Restaurant jobs', 'Chef', 'Waiter'],
-  ['Flying', 'Pilot', 'Flight attendant'],
-  ['Music', 'Singer', 'Rapper'],
-  ['Haircuts', 'Hairdresser', 'Barber'],
-  ['Relationships', 'Boyfriend', 'Husband'],
-  // Transport
-  ['Two wheels', 'Bicycle', 'Scooter'],
-  ['Getting around', 'Taxi', 'Bus'],
-  ['Hong Kong rides', 'Tram', 'Cable car'],
-  ['On the water', 'Boat', 'Submarine'],
-  ['In the air', 'Plane', 'Helicopter'],
-  ['Wheels', 'Skateboard', 'Roller skates'],
-  // Sports and hobbies
-  ['Ball games', 'Football', 'Rugby'],
-  ['Racket sports', 'Tennis', 'Badminton'],
-  ['Board sports', 'Surfing', 'Skiing'],
-  ['Table games', 'Chess', 'Mahjong'],
-  ['Stretching', 'Yoga', 'Pilates'],
-  ['On foot', 'Running', 'Hiking'],
-  ['Live music', 'Karaoke', 'Concert'],
-  ['Art', 'Photography', 'Painting'],
-  // Entertainment and tech
-  ['Watching', 'Netflix', 'YouTube'],
-  ['Social media', 'Instagram', 'TikTok'],
-  ['Messaging', 'WhatsApp', 'WeChat'],
-  ['Devices', 'Laptop', 'Tablet'],
-  ['Sound', 'Headphones', 'Speaker'],
-  ['Fantasy stories', 'Harry Potter', 'Lord of the Rings'],
-  ['Superheroes', 'Superman', 'Batman'],
-  ['Games', 'Video game', 'Board game'],
-  // Nature and weather
-  ['Sky', 'Sunrise', 'Sunset'],
-  ['Weather', 'Snow', 'Rain'],
-  ['Storms', 'Typhoon', 'Thunderstorm'],
-  ['Space', 'Moon', 'Sun'],
-  ['Water', 'River', 'Lake'],
-  ['Landscape', 'Mountain', 'Volcano'],
-  // Clothes and accessories
-  ['Footwear', 'Sneakers', 'Slippers'],
-  ['Headwear', 'Cap', 'Helmet'],
-  ['Neckwear', 'Scarf', 'Tie'],
-  ['Eyes', 'Sunglasses', 'Contact lenses'],
-  ['Luggage', 'Backpack', 'Suitcase'],
-  ['Jewellery', 'Ring', 'Necklace'],
-  // Holidays and school
-  ['Holidays', 'Christmas', 'Chinese New Year'],
-  ['School', 'Exam', 'Homework']
-];
+/* ---------- Word bank ---------- */
+const PAIRS = (Array.isArray(window.WIU_PAIRS) ? window.WIU_PAIRS : []).filter(r => Array.isArray(r) && r.length === 6);
+const pairWords = i => { const r = PAIRS[i]; return { cat: { en: r[0], zh: r[1] }, a: { en: r[2], zh: r[3] }, b: { en: r[4], zh: r[5] } }; };
 const SAMPLE = ['Alex', 'Ben', 'Chloe', 'Dan', 'Emma'];
-const ROLE = { civ: 'Civilian', uc: 'Undercover', white: 'Mr. White' };
-const PREFIX = 'wiu-7c3-';
+const ROLE = { civ: ['Civilian', '平民'], uc: ['Undercover', '臥底'], white: ['Mr. White', '白板'] };
+const PREFIX = 'wiu-7c4-';
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const SIX_HOURS = 6 * 3600 * 1000;
 
@@ -144,7 +22,12 @@ const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
+const norm = s => {
+  let x = String(s).toLowerCase().normalize('NFKC').replace(/[^a-z0-9㐀-鿿豈-﫿]/g, '');
+  if (/^[a-z0-9]+$/.test(x)) x = x.replace(/s$/, '');
+  return x;
+};
+const guessMatches = (g, w) => { const n = norm(g); return !!n && !!w && (n === norm(w.en) || n === norm(w.zh)); };
 const suggest = n => n >= 10 ? 3 : n >= 6 ? 2 : 1;
 const maxInf = n => Math.floor((n - 1) / 2);
 const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16);
@@ -164,11 +47,36 @@ const myPid = (() => {
   if (!p) { p = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); LS.set('wiu-pid', p); }
   return p;
 })();
-const settingsHtml = (n, uc, white, pre) => {
-  const m = maxInf(n), cap = Math.max(1, m - (white ? 1 : 0));
-  return `<div class="set"><div><b>Undercovers</b><p class="note">Suggested for ${n} players: ${Math.min(suggest(n), Math.max(1, m))}</p></div><div class="step"><button type="button" data-a="${pre}ucm" aria-label="Fewer undercovers" ${uc <= 1 ? 'disabled' : ''}>−</button><b>${uc}</b><button type="button" data-a="${pre}ucp" aria-label="More undercovers" ${uc >= cap ? 'disabled' : ''}>+</button></div></div>
-<div class="set"><div><b>Mr. White</b><p class="note">${m < 2 ? 'Needs 5 or more players' : 'Gets no word at all'}</p></div><button type="button" class="sw" data-a="${pre}white" aria-pressed="${white}" aria-label="Include Mr. White" ${m < 2 ? 'disabled' : ''}></button></div>`;
+
+/* ---------- Language: 中英 / 中文 / English (per phone) ---------- */
+let lang = LS.get('wiu-lang', 'both');
+if (!['both', 'zh', 'en'].includes(lang)) lang = 'both';
+const setLangAttr = () => { document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant'; };
+setLangAttr();
+// T: markup in the chosen language; in 中英 the English sits in a smaller .en span. Callers escape any dynamic parts.
+const T = (en, zh) => lang === 'en' ? en : lang === 'zh' ? zh : (en === zh ? zh : `${zh}<span class="en">${en}</span>`);
+// P: plain text for attributes, placeholders and the share sheet.
+const P = (en, zh) => lang === 'en' ? en : lang === 'zh' ? zh : (en === zh ? zh : `${zh} ${en}`);
+const wd = w => (w && typeof w === 'object') ? { en: String(w.en || ''), zh: String(w.zh || w.en || '') } : { en: '', zh: '' };
+const wBlock = w => { w = wd(w); return T(esc(w.en), esc(w.zh)); };
+const wInline = w => { w = wd(w); return P(esc(w.en), esc(w.zh)); };
+const wBig = w => {
+  w = wd(w);
+  if (lang === 'en') return `<span class="word">${esc(w.en)}</span>`;
+  if (lang === 'zh' || w.en === w.zh) return `<span class="word">${esc(w.zh)}</span>`;
+  return `<span class="word">${esc(w.zh)}</span><span class="word-en">${esc(w.en)}</span>`;
 };
+const roleT = r => ROLE[r] ? T(ROLE[r][0], ROLE[r][1]) : '';
+const roleP = r => ROLE[r] ? P(ROLE[r][0], ROLE[r][1]) : '';
+const joinNames = list => ({ en: list.join(' and '), zh: list.join('和') });
+const langSwitch = () => `<div class="langs" role="group" aria-label="Language 語言">${[['both', '中英'], ['zh', '中文'], ['en', 'EN']].map(([k, l]) => `<button type="button" data-a="lang" data-l="${k}" aria-pressed="${lang === k}">${l}</button>`).join('')}</div>`;
+
+const settingsHtml = (n, uc, white, pre) => {
+  const m = maxInf(n), cap = Math.max(1, m - (white ? 1 : 0)), s = Math.min(suggest(n), Math.max(1, m));
+  return `<div class="set"><div><b>${T('Undercovers', '臥底人數')}</b><p class="note">${T(`Suggested for ${n} players: ${s}`, `${n} 人建議 ${s} 個`)}</p></div><div class="step"><button type="button" data-a="${pre}ucm" aria-label="${P('Fewer undercovers', '減少臥底')}" ${uc <= 1 ? 'disabled' : ''}>−</button><b>${uc}</b><button type="button" data-a="${pre}ucp" aria-label="${P('More undercovers', '增加臥底')}" ${uc >= cap ? 'disabled' : ''}>+</button></div></div>
+<div class="set"><div><b>${T('Mr. White', '白板')}</b><p class="note">${m < 2 ? T('Needs 5 or more players', '需要 5 人或以上') : T('Gets no word at all', '完全沒有詞')}</p></div><button type="button" class="sw" data-a="${pre}white" aria-pressed="${white}" aria-label="${P('Include Mr. White', '加入白板')}" ${m < 2 ? 'disabled' : ''}></button></div>`;
+};
+const bankHtml = left => `<div class="set"><div><b>${T('Word bank', '詞庫')}</b><p class="note">${T(`${PAIRS.length} pairs made in advance by AI, each in Chinese and English.`, `${PAIRS.length} 組 AI 預先生成的中英詞組。`)}</p></div><span class="left">${left ? T(`${left} left`, `剩 ${left} 組`) : T('Reshuffles', '重新洗牌')}</span></div>`;
 const fixCounts = (o, n) => {
   const m = maxInf(n);
   if (o.white && m < 2) o.white = false;
@@ -176,23 +84,23 @@ const fixCounts = (o, n) => {
   o.uc = Math.min(Math.max(1, o.uc | 0), cap);
 };
 const winText = (winner, aliveInf) => {
-  if (winner === 'civ') return ['Civilians win!', 'Every infiltrator was caught.', 'civ'];
-  if (winner === 'white') return ['Mr. White wins!', 'They guessed the civilians\' word.', 'white'];
+  if (winner === 'civ') return [T('Civilians win!', '平民勝出！'), T('Every infiltrator was caught.', '所有臥底都被揪出來了。'), 'civ'];
+  if (winner === 'white') return [T('Mr. White wins!', '白板勝出！'), T('They guessed the civilians\' word.', '白板猜中了平民的詞。'), 'white'];
   const u = aliveInf.filter(r => r === 'uc').length, wh = aliveInf.includes('white');
-  const t = u && wh ? 'Undercover & Mr. White win!' : u > 1 ? 'Undercovers win!' : u ? 'Undercover wins!' : 'Mr. White wins!';
-  return [t, 'Only one civilian was left standing.', u ? 'uc' : 'white'];
+  const t = u && wh ? T('Undercover & Mr. White win!', '臥底和白板勝出！') : u ? T(u > 1 ? 'Undercovers win!' : 'Undercover wins!', '臥底勝出！') : T('Mr. White wins!', '白板勝出！');
+  return [t, T('Only one civilian was left standing.', '只剩下一個平民。'), u ? 'uc' : 'white'];
 };
-const HOW = `<details class="panel how"><summary>How to play</summary><ol>
-<li>Everyone gets a secret word. Most share the same word; the undercover's word is similar but different. Nobody is told their role.</li>
-<li>Each round, everyone describes their word in one sentence without saying it.</li>
-<li>Discuss and vote. The player with the most votes is out, and their role is shown.</li>
-<li>Civilians win when every undercover (and Mr. White) is out. The infiltrators win if they last until only one civilian is left.</li>
-<li>Mr. White gets no word. If voted out, they get one guess at the civilians' word and win on the spot if they're right.</li>
+const howHtml = () => `<details class="panel how"><summary>${T('How to play', '玩法')}</summary><ol>
+<li>${T('Everyone gets a secret word. Most share the same word; the undercover\'s word is similar but different. Nobody is told their role.', '每人會得到一個秘密詞。大部分人的詞一樣，臥底的詞相似但不同。沒有人知道自己的身份。')}</li>
+<li>${T('Each round, everyone describes their word in one sentence without saying it.', '每輪每人用一句話描述自己的詞，但不能直接說出來。')}</li>
+<li>${T('Discuss and vote. The player with the most votes is out, and their role is shown.', '討論後投票，得票最多的人出局，並公開身份。')}</li>
+<li>${T('Civilians win when every undercover (and Mr. White) is out. The infiltrators win if they last until only one civilian is left.', '所有臥底（和白板）出局，平民就贏；臥底撐到只剩一個平民，就是臥底贏。')}</li>
+<li>${T('Mr. White gets no word. If voted out, they get one guess at the civilians\' word (Chinese or English) and win on the spot if they\'re right.', '白板沒有詞。被投出局時可以猜一次平民的詞（中文或英文都可以），猜中即勝。')}</li>
 </ol></details>`;
 
 /* ---------- App state ---------- */
 let mode = 'home';          // home | form | local | online
-let form = { kind: 'join', code: '', name: LS.get('wiu-name', '') };
+let form = { kind: 'join', code: '', name: LS.get('wiu-name', ''), err: '' };
 let L = null;               // one-phone game
 let O = null;               // online client state (host or guest)
 let H = null;               // host's authoritative game
@@ -216,18 +124,19 @@ const localInit = () => {
 };
 const localSave = () => LS.set('wiu-en-v1', { names: L.names, uc: L.uc, white: L.white, used: L.used });
 const lAlive = () => L.g.players.filter(p => p.alive);
+const defaultName = i => lang === 'en' ? 'Player ' + (i + 1) : '玩家 ' + (i + 1);
 const lStart = () => {
   fixCounts(L, L.names.length);
-  const names = L.names.map((n, i) => cleanName(n) || 'Player ' + (i + 1));
+  const names = L.names.map((n, i) => cleanName(n) || defaultName(i));
   let free = PAIRS.map((_, i) => i).filter(i => !L.used.includes(i));
   if (!free.length) { L.used = []; free = PAIRS.map((_, i) => i); }
   const pi = free[rnd(free.length)];
   L.used.push(pi);
-  const [cat, a, b] = PAIRS[pi], swap = Math.random() < .5;
+  const { cat, a, b } = pairWords(pi), swap = Math.random() < .5;
   const roles = names.map(() => 'civ'), idx = shuffle(names.map((_, i) => i));
   for (let k = 0; k < L.uc; k++) roles[idx[k]] = 'uc';
   if (L.white) roles[idx[L.uc]] = 'white';
-  L.g = { cat, cw: swap ? b : a, uw: swap ? a : b, players: names.map((name, i) => ({ name, role: roles[i], alive: true, r: 0 })), deal: 0, shown: false, round: 1, order: [], pick: null, out: null, guess: null, winner: null };
+  L.g = { cat, cw: swap ? b : a, uw: swap ? a : b, players: names.map((name, i) => ({ name, role: roles[i], alive: true, r: 0 })), deal: 0, shown: false, round: 1, order: [], pick: null, out: null, guess: null, guessOk: false, winner: null };
   L.screen = 'deal';
   localSave(); render();
 };
@@ -248,93 +157,99 @@ const lNext = () => {
 };
 const lGoText = () => {
   const g = L.g, last = g.deal === g.players.length - 1;
-  return g.shown ? (last ? 'Hide it & start round 1' : 'Hide it & pass to ' + g.players[g.deal + 1].name) : 'Reveal my word';
+  if (!g.shown) return T('Reveal my word', '顯示我的詞');
+  if (last) return T('Hide it & start round 1', '蓋好，開始第 1 輪');
+  const nx = esc(g.players[g.deal + 1].name);
+  return T(`Hide it & pass to ${nx}`, `蓋好，交給 ${nx}`);
 };
-const flipCard = (on, goSel, goText) => {
+const flipCard = (on, goSel, goHtml) => {
   const c = app.querySelector('.flip');
   if (!c) return;
   c.classList.toggle('on', on);
-  c.setAttribute('aria-label', on ? 'Hide word' : 'Reveal word');
+  c.setAttribute('aria-label', on ? P('Hide word', '隱藏詞語') : P('Reveal word', '顯示詞語'));
   c.querySelector('.back').setAttribute('aria-hidden', String(!on));
   c.querySelector('.front').setAttribute('aria-hidden', String(on));
   const go = app.querySelector(goSel);
-  if (go) go.textContent = goText;
+  if (go) go.innerHTML = goHtml;
 };
-const lBar = t => `<div class="bar"><span>${t}</span><button type="button" data-a="lquit">Quit</button></div>`;
+const lBar = t => `<div class="bar"><span>${t}</span><button type="button" data-a="lquit">${T('Quit', '離開')}</button></div>`;
 const cardHtml = (front, white, word, shown) => {
   const back = white
-    ? `<span class="lab">You are</span><span class="word">Mr. White</span><span class="sub">No word for you. Listen closely, blend in, and be ready to guess.</span>`
-    : `<span class="lab">Your word</span><span class="word">${esc(word)}</span><span class="sub">Describe it without saying it. You could be the undercover and not know it.</span>`;
-  return `<div class="stage"><button type="button" class="flip${shown ? ' on' : ''}" data-a="card" aria-label="${shown ? 'Hide word' : 'Reveal word'}"><span class="face front" aria-hidden="${shown}">${agent('ag')}${front}</span><span class="face back" aria-hidden="${!shown}">${back}</span></button></div>`;
+    ? `<span class="lab">${T('You are', '你是')}</span>${wBig({ en: 'Mr. White', zh: '白板' })}<span class="sub">${T('No word for you. Listen closely, blend in, and be ready to guess.', '你沒有詞。仔細聽，混入人群，準備好猜詞。')}</span>`
+    : `<span class="lab">${T('Your word', '你的詞')}</span>${wBig(word)}<span class="sub">${T('Describe it without saying it. You could be the undercover and not know it.', '描述它但不要說出來。你可能就是臥底而不自知。')}</span>`;
+  return `<div class="stage"><button type="button" class="flip${shown ? ' on' : ''}" data-a="card" aria-label="${shown ? P('Hide word', '隱藏詞語') : P('Reveal word', '顯示詞語')}"><span class="face front" aria-hidden="${shown}">${agent('ag')}${front}</span><span class="face back" aria-hidden="${!shown}">${back}</span></button></div>`;
 };
+const guessForm = (id, who) => `<form class="panel guess" id="${id}"><label for="gi"><b>${who}</b> ${T('What is the civilians\' word?', '平民的詞是甚麼？')}</label><div class="row"><input id="gi" autocomplete="off" maxlength="30" placeholder="${P('Chinese or English', '中文或英文')}"><button type="submit" class="go sm">${T('Guess', '猜')}</button></div></form>`;
+const wrongGuess = g => `<p class="on-red">${T(`“${esc(g)}” isn't the word. The game goes on.`, `「${esc(g)}」不是答案，遊戲繼續。`)}</p>`;
 
 const LV = {
   setup() {
     const n = L.names.length, left = PAIRS.length - L.used.length;
-    return `<button type="button" class="link" data-a="home">← Back</button>
-<h2>One phone, pass it round</h2>
-<p class="lead">No internet needed. Each player takes the phone, peeks at their word, then hides it and passes it on.</p>
-<section class="panel"><h3>Players <span class="chip c-civ">${n}</span></h3>
-${L.names.map((nm, i) => `<div class="row"><span class="num">${i + 1}</span><input id="p${i}" data-name="${i}" value="${esc(nm)}" maxlength="16" placeholder="Player ${i + 1}" aria-label="Player ${i + 1} name" autocomplete="off"><button type="button" class="x" data-a="ldel" data-i="${i}" aria-label="Remove player ${i + 1}" ${n <= 3 ? 'disabled' : ''}>×</button></div>`).join('')}
-<button type="button" class="add" data-a="ladd" ${n >= 12 ? 'disabled' : ''}>+ Add player</button>
-<p class="note">Sample names, tap to edit. 3 to 12 players.</p></section>
-<section class="panel">${settingsHtml(n, L.uc, L.white, 'l')}
-<div class="set"><div><b>Word bank</b><p class="note">${PAIRS.length} pairs made in advance by AI, built in.</p></div><span class="left">${left ? left + ' left' : 'Reshuffles'}</span></div></section>
-<button type="button" class="go" data-a="lstart">Start game</button>${HOW}`;
+    return `<div class="tools"><button type="button" class="link" data-a="home">← ${T('Back', '返回')}</button>${langSwitch()}</div>
+<h2>${T('One phone, pass it round', '一部手機輪流傳')}</h2>
+<p class="lead">${T('No internet needed. Each player takes the phone, peeks at their word, then hides it and passes it on.', '不用上網。每人輪流拿手機看自己的詞，看完蓋好再傳給下一位。')}</p>
+<section class="panel"><h3>${T('Players', '玩家')} <span class="chip c-civ">${n}</span></h3>
+${L.names.map((nm, i) => `<div class="row"><span class="num">${i + 1}</span><input id="p${i}" data-name="${i}" value="${esc(nm)}" maxlength="16" placeholder="${esc(defaultName(i))}" aria-label="${P(`Player ${i + 1} name`, `玩家 ${i + 1} 名字`)}" autocomplete="off"><button type="button" class="x" data-a="ldel" data-i="${i}" aria-label="${P(`Remove player ${i + 1}`, `移除玩家 ${i + 1}`)}" ${n <= 3 ? 'disabled' : ''}>×</button></div>`).join('')}
+<button type="button" class="add" data-a="ladd" ${n >= 12 ? 'disabled' : ''}>+ ${T('Add player', '加玩家')}</button>
+<p class="note">${T('Sample names, tap to edit. 3 to 12 players.', '示範名字，按一下可以修改。3 至 12 人。')}</p></section>
+<section class="panel">${settingsHtml(n, L.uc, L.white, 'l')}${bankHtml(left)}</section>
+<button type="button" class="go" data-a="lstart">${T('Start game', '開始遊戲')}</button>${howHtml()}`;
   },
   deal() {
-    const g = L.g, p = g.players[g.deal];
-    return `${lBar('Dealing words · ' + (g.deal + 1) + ' of ' + g.players.length)}
-<h2>Pass the phone to ${esc(p.name)}</h2>
-${cardHtml(`<b class="who">${esc(p.name)}'s secret word</b><span class="sub">Tap to reveal. Make sure nobody else can see.</span>`, p.role === 'white', p.role === 'uc' ? g.uw : g.cw, g.shown)}
-<button type="button" class="go" data-a="ldeal">${esc(lGoText())}</button>`;
+    const g = L.g, p = g.players[g.deal], nm = esc(p.name), i = g.deal + 1, n = g.players.length;
+    return `${lBar(T(`Dealing words · ${i} of ${n}`, `派詞中 · ${i}/${n}`))}
+<h2>${T(`Pass the phone to ${nm}`, `把手機交給 ${nm}`)}</h2>
+${cardHtml(`<b class="who">${T(`${nm}'s secret word`, `${nm} 的秘密詞`)}</b><span class="sub">${T('Tap to reveal. Make sure nobody else can see.', '按一下顯示，小心不要讓別人看到。')}</span>`, p.role === 'white', p.role === 'uc' ? g.uw : g.cw, g.shown)}
+<button type="button" class="go" data-a="ldeal">${lGoText()}</button>`;
   },
   describe() {
-    const g = L.g, outs = g.players.filter(p => !p.alive);
-    return `${lBar('Round ' + g.round + ' · ' + lAlive().length + ' players left')}
-<h2>Describe your word</h2>
-<p class="lead">One sentence each, in this order. Never say the word itself.</p>
-<section class="panel"><ol class="ord">${g.order.map((i, k) => `<li><span class="n">${k + 1}</span><span>${esc(g.players[i].name)}</span>${k ? '' : '<span class="tag">Starts</span>'}</li>`).join('')}</ol>
-${outs.length ? `<p class="note">Out so far: ${outs.map(p => esc(p.name) + ' (' + ROLE[p.role] + ')').join(', ')}</p>` : ''}</section>
-<button type="button" class="go" data-a="lvote">Everyone's spoken, time to vote</button>`;
+    const g = L.g, outs = g.players.filter(p => !p.alive), left = lAlive().length;
+    return `${lBar(T(`Round ${g.round} · ${left} players left`, `第 ${g.round} 輪 · 剩 ${left} 人`))}
+<h2>${T('Describe your word', '描述你的詞')}</h2>
+<p class="lead">${T('One sentence each, in this order. Never say the word itself.', '按以下次序每人講一句，絕對不能說出那個詞。')}</p>
+<section class="panel"><ol class="ord">${g.order.map((i, k) => `<li><span class="n">${k + 1}</span><span>${esc(g.players[i].name)}</span>${k ? '' : `<span class="tag">${T('Starts', '先講')}</span>`}</li>`).join('')}</ol>
+${outs.length ? `<p class="note">${P('Out so far', '已出局')}: ${outs.map(p => esc(p.name) + ' (' + roleP(p.role) + ')').join(', ')}</p>` : ''}</section>
+<button type="button" class="go" data-a="lvote">${T('Everyone\'s spoken, time to vote', '全部人講完，開始投票')}</button>`;
   },
   vote() {
-    const g = L.g;
-    return `${lBar('Round ' + g.round + ' · vote')}
-<h2>Who's the undercover?</h2>
-<p class="lead">Talk it over and vote out loud, then tap the player with the most votes. Tied? The tied players speak again and everyone revotes.</p>
+    const g = L.g, pk = g.pick == null ? '' : esc(g.players[g.pick].name);
+    return `${lBar(T(`Round ${g.round} · vote`, `第 ${g.round} 輪 · 投票`))}
+<h2>${T('Who\'s the undercover?', '誰是臥底？')}</h2>
+<p class="lead">${T('Talk it over and vote out loud, then tap the player with the most votes. Tied? The tied players speak again and everyone revotes.', '討論後一齊投票，然後按得票最多的玩家。同票的話，同票的人再講一次，然後重新投票。')}</p>
 <div class="grid">${g.order.map(i => `<button type="button" class="pl" data-a="lpick" data-i="${i}" aria-pressed="${g.pick === i}">${esc(g.players[i].name)}</button>`).join('')}</div>
-<button type="button" class="go" data-a="lelim" ${g.pick == null ? 'disabled' : ''}>${g.pick == null ? 'Pick a player' : 'Vote out ' + esc(g.players[g.pick].name)}</button>
-<button type="button" class="ghost" data-a="lback">Back to descriptions</button>`;
+<button type="button" class="go" data-a="lelim" ${g.pick == null ? 'disabled' : ''}>${g.pick == null ? T('Pick a player', '揀一位玩家') : T(`Vote out ${pk}`, `投 ${pk} 出局`)}</button>
+<button type="button" class="ghost" data-a="lback">${T('Back to descriptions', '返回描述')}</button>`;
   },
   out() {
-    const g = L.g, p = g.players[g.out], r = p.role;
+    const g = L.g, p = g.players[g.out], r = p.role, nm = esc(p.name);
     let body = '';
-    if (r === 'white' && g.guess == null) {
-      body = `<form class="panel guess" id="lgf"><label for="gi"><b>${esc(p.name)}, one last chance.</b> What is the civilians' word?</label><div class="row"><input id="gi" autocomplete="off" maxlength="30" placeholder="Your guess"><button type="submit" class="go sm">Guess</button></div></form>`;
-    } else {
-      if (r === 'white') body = `<p class="lead">“${esc(g.guess)}” isn't the word. The game goes on.</p>`;
-      body += `<button type="button" class="go" data-a="lnext">${lVerdict() ? 'See who won' : 'Start round ' + (g.round + 1)}</button>`;
+    if (r === 'white' && g.guess == null) body = guessForm('lgf', T(`${nm}, one last chance.`, `${nm}，最後機會！`));
+    else {
+      if (r === 'white') body = wrongGuess(g.guess) + `<button type="button" class="ghost" data-a="lguessok">${T('Actually, count it as correct', '其實算答對')}</button>`;
+      const nr = g.round + 1;
+      body += `<button type="button" class="go" data-a="lnext">${lVerdict() ? T('See who won', '看結果') : T(`Start round ${nr}`, `開始第 ${nr} 輪`)}</button>`;
     }
-    return `${lBar('Round ' + g.round + ' · result')}
+    return `${lBar(T(`Round ${g.round} · result`, `第 ${g.round} 輪 · 結果`))}
 ${revealHtml(p.name, r)}
 ${body}
-<button type="button" class="ghost" data-a="lundo">Undo, wrong player</button>`;
+<button type="button" class="ghost" data-a="lundo">${T('Undo, wrong player', '撤回，揀錯人')}</button>`;
   },
   over() {
     const g = L.g, [t, s, cls] = winText(g.winner, lAlive().filter(p => p.role !== 'civ').map(p => p.role));
     return `${overHtml(t, s, cls, g.cw, g.uw, g.players.map(p => ({ name: p.name, role: p.role, alive: p.alive, r: p.r })))}
-<button type="button" class="go" data-a="lstart">Play again with new words</button>
-<button type="button" class="ghost" data-a="ledit">Change players</button>`;
+<button type="button" class="go" data-a="lstart">${T('Play again with new words', '用新詞再玩一局')}</button>
+<button type="button" class="ghost" data-a="ledit">${T('Change players', '更改玩家')}</button>`;
   }
 };
 const revealHtml = (name, r) => {
-  const line = r === 'civ' ? 'Oops, an innocent civilian.' : r === 'uc' ? 'Nice catch!' : 'The player with no word.';
-  return `<div class="reveal r-${r}">${agent('ag sm')}<span class="lab">${esc(name)} is out. They were</span><span class="big">${r === 'civ' ? 'a Civilian' : r === 'uc' ? 'the Undercover' : 'Mr. White'}</span><span class="sub">${line}</span></div>`;
+  const nm = esc(name);
+  const line = r === 'civ' ? T('Oops, an innocent civilian.', '哎呀，冤枉了好人。') : r === 'uc' ? T('Nice catch!', '捉得好！') : T('The player with no word.', '沒有詞的那位。');
+  const big = r === 'civ' ? T('a Civilian', '平民') : r === 'uc' ? T('the Undercover', '臥底') : T('Mr. White', '白板');
+  return `<div class="reveal r-${r}">${agent('ag sm')}<span class="lab">${T(`${nm} is out. They were`, `${nm} 出局，身份是`)}</span><span class="big">${big}</span><span class="sub">${line}</span></div>`;
 };
-const overHtml = (t, s, cls, cw, uw, list) => `<div class="reveal r-${cls} win">${agent('ag')}<span class="big">${esc(t)}</span><span class="sub">${esc(s)}</span></div>
-<section class="panel"><div class="pair"><div class="tile"><small>Civilian word</small><b>${esc(cw)}</b></div><div class="tile"><small>Undercover word</small><b>${esc(uw)}</b></div></div>
-<ul class="res">${list.map(p => `<li><span class="nm">${esc(p.name)}</span><span class="note">${p.alive ? 'Survived' : 'Out, round ' + esc(p.r)}</span><span class="chip c-${ROLE[p.role] ? p.role : 'civ'}">${esc(ROLE[p.role] || '')}</span></li>`).join('')}</ul></section>`;
+const overHtml = (t, s, cls, cw, uw, list) => `<div class="reveal r-${cls} win">${agent('ag')}<span class="big">${t}</span><span class="sub">${s}</span></div>
+<section class="panel"><div class="pair"><div class="tile"><small>${P('Civilian word', '平民詞')}</small><b>${wBlock(cw)}</b></div><div class="tile"><small>${P('Undercover word', '臥底詞')}</small><b>${wBlock(uw)}</b></div></div>
+<ul class="res">${list.map(p => `<li><span class="nm">${esc(p.name)}</span><span class="note">${p.alive ? P('Survived', '生還') : P(`Out, round ${+p.r || 0}`, `第 ${+p.r || 0} 輪出局`)}</span><span class="chip c-${ROLE[p.role] ? p.role : 'civ'}">${roleP(p.role)}</span></li>`).join('')}</ul></section>`;
 
 /* =========================================================
    OWN-PHONE MODE: HOST (the referee)
@@ -348,8 +263,9 @@ const uniqueName = (name, pid) => {
 };
 const hostSave = () => LS.set('wiu-host', { H, t: Date.now() });
 const hostCreate = name => {
-  H = { code: newCode(), gid: 0, phase: 'lobby', players: [{ pid: myPid, name: name, role: null, alive: true, r: 0, seen: false, on: true }], uc: 1, white: false, used: LS.get('wiu-used-online', []), round: 0, order: [], cw: '', uw: '', cat: '', cands: [], voters: [], votes: {}, revote: false, out: null, guess: null, guessOk: null, winner: null, note: '', tally: null };
+  H = { ver: 2, code: newCode(), gid: 0, phase: 'lobby', players: [{ pid: myPid, name: name, role: null, alive: true, r: 0, seen: false, on: true }], uc: 1, white: false, used: LS.get('wiu-used-online', []), round: 0, order: [], cw: null, uw: null, cat: null, cands: [], voters: [], votes: {}, revote: false, out: null, guess: null, guessOk: null, winner: null, note: '', tally: null };
   if (!Array.isArray(H.used)) H.used = [];
+  H.used = H.used.filter(n => Number.isInteger(n) && n >= 0 && n < PAIRS.length);
   hostBegin(false);
 };
 const hostBegin = resumed => {
@@ -430,7 +346,7 @@ const hStartGame = () => {
   if (!free.length) { H.used = []; free = PAIRS.map((_, i) => i); }
   const pi = free[rnd(free.length)];
   H.used.push(pi); LS.set('wiu-used-online', H.used);
-  const [cat, a, b] = PAIRS[pi], swap = Math.random() < .5;
+  const { cat, a, b } = pairWords(pi), swap = Math.random() < .5;
   H.cat = cat; H.cw = swap ? b : a; H.uw = swap ? a : b;
   H.players.forEach(p => { p.role = 'civ'; p.alive = true; p.r = 0; p.seen = false; });
   const idx = shuffle(H.players.map((_, i) => i));
@@ -458,9 +374,9 @@ const hTally = () => {
     const al = hAlive().map(p => p.pid);
     let voters = al.filter(x => !top.includes(x));
     if (!voters.length) voters = al;
-    Object.assign(H, { cands: top, voters, votes: {}, revote: true, note: 'Tie between ' + top.map(hName).join(' and ') + '. They each speak again, then everyone else votes.' });
+    Object.assign(H, { cands: top, voters, votes: {}, revote: true, note: 'tie' });
   } else {
-    Object.assign(H, { out: null, guess: null, guessOk: null, phase: 'out', note: 'Another tie, so nobody is out this round.' });
+    Object.assign(H, { out: null, guess: null, guessOk: null, phase: 'out', note: 'tie2' });
   }
 };
 const hNext = () => {
@@ -472,7 +388,7 @@ const act = (pid, d) => {
   if (!H || !d || typeof d !== 'object') return;
   const p = H.players.find(x => x.pid === pid);
   if (!p) return;
-  const isHost = pid === myPid;
+  const isHostPid = pid === myPid;
   if (d.t === 'seen') {
     if (H.phase === 'word') { p.seen = true; if (H.players.every(x => x.seen)) hToDescribe(); }
   } else if (d.t === 'vote') {
@@ -484,10 +400,10 @@ const act = (pid, d) => {
   } else if (d.t === 'guess') {
     const g = String(d.text || '').trim().slice(0, 30);
     if (H.phase === 'out' && H.out === pid && p.role === 'white' && H.guess == null && g) {
-      H.guess = g; H.guessOk = norm(g) === norm(H.cw);
+      H.guess = g; H.guessOk = guessMatches(g, H.cw);
       if (H.guessOk) { H.winner = 'white'; H.phase = 'over'; }
     }
-  } else if (isHost) {
+  } else if (isHostPid) {
     const t = d.t;
     if (H.phase === 'lobby' && t === 'ucm') { H.uc--; fixCounts(H, H.players.length); }
     else if (H.phase === 'lobby' && t === 'ucp') { H.uc++; fixCounts(H, H.players.length); }
@@ -501,6 +417,11 @@ const act = (pid, d) => {
     else if (H.phase === 'word' && t === 'skipwait') hToDescribe();
     else if (H.phase === 'describe' && t === 'openvote') hOpenVote();
     else if (H.phase === 'vote' && t === 'closevote') hTally();
+    else if (H.phase === 'out' && t === 'guessok') {
+      const out = H.players.find(x => x.pid === H.out);
+      if (!out || out.role !== 'white' || H.guess == null || H.guessOk) return;
+      H.guessOk = true; H.winner = 'white'; H.phase = 'over';
+    }
     else if (H.phase === 'out' && t === 'next') {
       const out = H.players.find(x => x.pid === H.out);
       if (out && out.role === 'white' && H.guess == null && !d.skip) return;
@@ -621,139 +542,151 @@ const qrSvg = text => {
   try { if (!window.qrcode) return ''; const q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
   catch (e) { return ''; }
 };
-const oBar = t => `<div class="bar"><span>${t}</span><button type="button" data-a="leave">${O.role === 'host' ? 'End room' : 'Leave'}</button></div>`;
+const oBar = t => `<div class="bar"><span>${t}</span><button type="button" data-a="leave">${O.role === 'host' ? T('End room', '結束房間') : T('Leave', '離開')}</button></div>`;
 const meP = () => arr(O.v.players).find(p => p.pid === O.v.me) || {};
 const pName = pid => esc((arr(O.v.players).find(p => p.pid === pid) || {}).name || '?');
 const isHost = () => O.role === 'host';
 const hostName = () => pName(O.v.host);
+const roomT = (en, zh) => { const c = esc(O.v.code); return T(`Room ${c}${en ? ' · ' + en : ''}`, `房間 ${c}${zh ? ' · ' + zh : ''}`); };
 const peekHtml = () => {
   const v = O.v;
-  const inner = O.ui.peek ? (v.isWhite ? 'You are <b>Mr. White</b>' : 'Your word: <b>' + esc(v.word) + '</b>') : 'Your word is hidden';
-  return `<div class="peek"><span>${inner}</span><button type="button" data-a="peek">${O.ui.peek ? 'Hide' : 'Peek'}</button></div>`;
+  const inner = O.ui.peek ? (v.isWhite ? T('You are <b>Mr. White</b>', '你是<b>白板</b>') : `${P('Your word', '你的詞')}: <b>${wInline(v.word)}</b>`) : T('Your word is hidden', '你的詞已隱藏');
+  return `<div class="peek"><span>${inner}</span><button type="button" data-a="peek">${O.ui.peek ? T('Hide', '隱藏') : T('Peek', '偷看')}</button></div>`;
 };
 const banner = () => (O.role === 'guest' && O.status === 'lost')
-  ? `<div class="banner" role="status"><span>Connection lost. Reconnecting…</span><button type="button" data-a="reconnect">Retry</button></div>` : '';
-const plist = (players, extra) => `<ul class="plist">${players.map(p => `<li><span class="dot${p.on ? '' : ' off'}" title="${p.on ? 'Connected' : 'Offline'}"></span><span class="nm">${esc(p.name)} ${p.pid === O.v.me ? '<span class="you">(you)</span>' : ''}</span>${extra(p)}</li>`).join('')}</ul>`;
+  ? `<div class="banner" role="status"><span>${T('Connection lost. Reconnecting…', '連線中斷，正在重新連線…')}</span><button type="button" data-a="reconnect">${T('Retry', '重試')}</button></div>` : '';
+const plist = (players, extra) => `<ul class="plist">${players.map(p => `<li><span class="dot${p.on ? '' : ' off'}" title="${p.on ? P('Connected', '已連線') : P('Offline', '離線')}"></span><span class="nm">${esc(p.name)} ${p.pid === O.v.me ? `<span class="you">${P('(you)', '（你）')}</span>` : ''}</span>${extra(p)}</li>`).join('')}</ul>`;
+const tieNote = v => {
+  const n = joinNames(arr(v.cands).map(pName));
+  return T(`Tie between ${n.en}. They each speak again, then everyone else votes.`, `${n.zh} 同票。他們各自再講一次，然後其他人投票。`);
+};
 
 const OV = {
   lobby() {
-    const v = O.v, P = arr(v.players), n = P.length;
-    const players = plist(P, p => p.pid === v.host ? '<span class="chip c-ok">Host</span>' : (isHost() ? `<button type="button" class="x" data-a="kick" data-pid="${esc(p.pid)}" aria-label="Remove ${esc(p.name)}">×</button>` : ''));
+    const v = O.v, PL = arr(v.players), n = PL.length;
+    const players = plist(PL, p => p.pid === v.host ? `<span class="chip c-ok">${P('Host', '房主')}</span>` : (isHost() ? `<button type="button" class="x" data-a="kick" data-pid="${esc(p.pid)}" aria-label="${P(`Remove ${esc(p.name)}`, `移除 ${esc(p.name)}`)}">×</button>` : ''));
     if (!isHost()) {
-      return `${oBar('Room ' + esc(v.code))}${banner()}
-<h2>You're in!</h2>
-<p class="on-red">Waiting for ${hostName()} to start the game. Keep this page open.</p>
-<section class="panel"><h3>Players <span class="chip c-civ">${n}</span></h3>${players}</section>
-<section class="panel"><p class="note" style="margin:0">${v.uc} undercover${v.uc > 1 ? 's' : ''} · Mr. White ${v.white ? 'on' : 'off'}</p></section>${HOW}`;
+      const uc = +v.uc || 1;
+      return `${oBar(roomT())}${banner()}
+<div class="tools end">${langSwitch()}</div>
+<h2>${T('You\'re in!', '你已加入！')}</h2>
+<p class="on-red">${T(`Waiting for ${hostName()} to start the game. Keep this page open.`, `等待 ${hostName()} 開始遊戲，請保持這個頁面開著。`)}</p>
+<section class="panel"><h3>${T('Players', '玩家')} <span class="chip c-civ">${n}</span></h3>${players}</section>
+<section class="panel"><p class="note" style="margin:0">${T(`${uc} undercover${uc > 1 ? 's' : ''} · Mr. White ${v.white ? 'on' : 'off'}`, `${uc} 個臥底 · 白板${v.white ? '開' : '關'}`)}</p></section>${howHtml()}`;
     }
     const url = inviteUrl();
-    return `${oBar(O.status === 'open' ? 'Room open' : 'Opening room…')}
-<h2>Invite your friends</h2>
-<section class="panel"><div class="room"><div><p class="note" style="margin:0 0 6px">Room code</p><div class="code">${esc(v.code)}</div><button type="button" class="ghost" data-a="share">Share invite link</button></div><div class="qr" role="img" aria-label="QR code for the invite link">${qrSvg(url)}</div></div>
-<p class="note">Friends scan the QR code, or open the game and tap Join with this code.</p></section>
-<section class="panel"><h3>Players <span class="chip c-civ">${n}</span></h3>${players}${n < 3 ? '<p class="note">Waiting for at least 3 players.</p>' : ''}</section>
-<section class="panel">${settingsHtml(n, v.uc, v.white, 'o')}
-<div class="set"><div><b>Word bank</b><p class="note">${PAIRS.length} pairs made in advance by AI.</p></div><span class="left">${v.left ? v.left + ' left' : 'Reshuffles'}</span></div></section>
-<button type="button" class="go" data-a="ostart" ${n < 3 ? 'disabled' : ''}>Start game</button>`;
+    return `${oBar(O.status === 'open' ? T('Room open', '房間已開') : T('Opening room…', '正在開房…'))}
+<div class="tools end">${langSwitch()}</div>
+<h2>${T('Invite your friends', '邀請朋友')}</h2>
+<section class="panel"><div class="room"><div><p class="note" style="margin:0 0 6px">${P('Room code', '房號')}</p><div class="code">${esc(v.code)}</div><button type="button" class="ghost" data-a="share">${T('Share invite link', '分享邀請連結')}</button></div><div class="qr" role="img" aria-label="${P('QR code for the invite link', '邀請連結 QR code')}">${qrSvg(url)}</div></div>
+<p class="note">${T('Friends scan the QR code, or open the game and tap Join with this code.', '朋友掃描 QR code，或打開遊戲按「加入遊戲」輸入房號。')}</p></section>
+<section class="panel"><h3>${T('Players', '玩家')} <span class="chip c-civ">${n}</span></h3>${players}${n < 3 ? `<p class="note">${T('Waiting for at least 3 players.', '最少要 3 人才可開始。')}</p>` : ''}</section>
+<section class="panel">${settingsHtml(n, v.uc, v.white, 'o')}${bankHtml(v.left)}</section>
+<button type="button" class="go" data-a="ostart" ${n < 3 ? 'disabled' : ''}>${T('Start game', '開始遊戲')}</button>`;
   },
   word() {
-    const v = O.v, me = meP(), P = arr(v.players), ready = P.filter(p => p.seen).length;
+    const v = O.v, me = meP(), PL = arr(v.players), ready = PL.filter(p => p.seen).length, n = PL.length;
     if (!me.seen) {
-      return `${oBar('Room ' + esc(v.code) + ' · your word')}${banner()}
-<h2>Your secret word</h2>
-${cardHtml('<b class="who">Tap to reveal</b><span class="sub">Keep your screen away from the others.</span>', v.isWhite, v.word, O.ui.shown)}
-<button type="button" class="go" data-a="oseen">${O.ui.shown ? 'Got it, I\'m ready' : 'Reveal my word'}</button>`;
+      return `${oBar(roomT('your word', '你的詞'))}${banner()}
+<h2>${T('Your secret word', '你的秘密詞')}</h2>
+${cardHtml(`<b class="who">${T('Tap to reveal', '按一下顯示')}</b><span class="sub">${T('Keep your screen away from the others.', '不要讓別人看到你的螢幕。')}</span>`, v.isWhite, v.word, O.ui.shown)}
+<button type="button" class="go" data-a="oseen">${O.ui.shown ? T('Got it, I\'m ready', '記住了，準備好') : T('Reveal my word', '顯示我的詞')}</button>`;
     }
-    return `${oBar('Room ' + esc(v.code) + ' · getting ready')}${banner()}
+    return `${oBar(roomT('getting ready', '準備中'))}${banner()}
 ${peekHtml()}
-<h2>Waiting for everyone</h2>
-<section class="panel"><p style="margin:0"><b>${ready} of ${P.length}</b> have seen their word</p><div class="prog"><i style="width:${P.length ? Math.round(ready / P.length * 100) : 0}%"></i></div>
-${plist(P, p => p.seen ? '<span class="chip c-ok">Ready</span>' : '<span class="note">Looking…</span>')}</section>
-${isHost() ? '<button type="button" class="ghost" data-a="skipwait">Start the round anyway</button>' : ''}`;
+<h2>${T('Waiting for everyone', '等待其他人')}</h2>
+<section class="panel"><p style="margin:0">${T(`<b>${ready} of ${n}</b> have seen their word`, `<b>${ready}/${n}</b> 人已看詞`)}</p><div class="prog"><i style="width:${n ? Math.round(ready / n * 100) : 0}%"></i></div>
+${plist(PL, p => p.seen ? `<span class="chip c-ok">${P('Ready', '準備好')}</span>` : `<span class="note">${P('Looking…', '查看中…')}</span>`)}</section>
+${isHost() ? `<button type="button" class="ghost" data-a="skipwait">${T('Start the round anyway', '直接開始這一輪')}</button>` : ''}`;
   },
   describe() {
-    const v = O.v, P = arr(v.players), outs = P.filter(p => !p.alive);
-    return `${oBar('Room ' + esc(v.code) + ' · round ' + esc(v.round))}${banner()}
+    const v = O.v, PL = arr(v.players), outs = PL.filter(p => !p.alive), r = +v.round || 1;
+    return `${oBar(roomT(`round ${r}`, `第 ${r} 輪`))}${banner()}
 ${peekHtml()}
-<h2>Describe your word</h2>
-<p class="on-red">One sentence each, out loud, in this order. Never say the word itself.</p>
-<section class="panel"><ol class="ord">${arr(v.order).map((pid, k) => `<li><span class="n">${k + 1}</span><span>${pName(pid)} ${pid === v.me ? '<span class="you">(you)</span>' : ''}</span>${k ? '' : '<span class="tag">Starts</span>'}</li>`).join('')}</ol>
-${outs.length ? `<p class="note">Out so far: ${outs.map(p => esc(p.name) + ' (' + esc(ROLE[p.role] || '') + ')').join(', ')}</p>` : ''}</section>
-${isHost() ? '<button type="button" class="go" data-a="openvote">Everyone\'s spoken, open the vote</button>' : `<p class="on-red">${hostName()} opens the vote when everyone has spoken.</p>`}`;
+<h2>${T('Describe your word', '描述你的詞')}</h2>
+<p class="on-red">${T('One sentence each, out loud, in this order. Never say the word itself.', '按以下次序每人大聲講一句，絕對不能說出那個詞。')}</p>
+<section class="panel"><ol class="ord">${arr(v.order).map((pid, k) => `<li><span class="n">${k + 1}</span><span>${pName(pid)} ${pid === v.me ? `<span class="you">${P('(you)', '（你）')}</span>` : ''}</span>${k ? '' : `<span class="tag">${T('Starts', '先講')}</span>`}</li>`).join('')}</ol>
+${outs.length ? `<p class="note">${P('Out so far', '已出局')}: ${outs.map(p => esc(p.name) + ' (' + roleP(p.role) + ')').join(', ')}</p>` : ''}</section>
+${isHost() ? `<button type="button" class="go" data-a="openvote">${T('Everyone\'s spoken, open the vote', '全部人講完，開始投票')}</button>` : `<p class="on-red">${T(`${hostName()} opens the vote when everyone has spoken.`, `全部人講完後，${hostName()} 會開始投票。`)}</p>`}`;
   },
   vote() {
-    const v = O.v, me = meP(), voters = arr(v.voters), cands = arr(v.cands);
+    const v = O.v, me = meP(), voters = arr(v.voters), cands = arr(v.cands), r = +v.round || 1;
     const canVote = me.alive && voters.includes(v.me) && !v.myVote;
     let body;
     if (canVote) {
-      const pick = O.ui.pick;
+      const pick = O.ui.pick, pk = pick ? pName(pick) : '';
       body = `<div class="grid">${cands.filter(c => c !== v.me).map(c => `<button type="button" class="pl" data-a="opick" data-pid="${esc(c)}" aria-pressed="${pick === c}">${pName(c)}</button>`).join('')}</div>
-<button type="button" class="go" data-a="ovote" ${pick ? '' : 'disabled'}>${pick ? 'Vote for ' + pName(pick) : 'Pick a player'}</button>`;
-    } else if (v.myVote) body = `<section class="panel"><p style="margin:0">You voted for <b>${pName(v.myVote)}</b>. Waiting for the others.</p></section>`;
-    else if (!me.alive) body = `<section class="panel"><p style="margin:0">You're out, so you can't vote this time. Enjoy the show.</p></section>`;
-    else body = `<section class="panel"><p style="margin:0">You're in the tie. Make your case while the others vote.</p></section>`;
+<button type="button" class="go" data-a="ovote" ${pick ? '' : 'disabled'}>${pick ? T(`Vote for ${pk}`, `投 ${pk}`) : T('Pick a player', '揀一位玩家')}</button>`;
+    } else if (v.myVote) body = `<section class="panel"><p style="margin:0">${T(`You voted for <b>${pName(v.myVote)}</b>. Waiting for the others.`, `你投了 <b>${pName(v.myVote)}</b>，等待其他人。`)}</p></section>`;
+    else if (!me.alive) body = `<section class="panel"><p style="margin:0">${T('You\'re out, so you can\'t vote this time. Enjoy the show.', '你已出局，這次不能投票，安心看戲吧。')}</p></section>`;
+    else body = `<section class="panel"><p style="margin:0">${T('You\'re in the tie. Make your case while the others vote.', '你在同票之中，趁其他人投票時為自己辯護吧。')}</p></section>`;
     const waiting = voters.filter(pid => !(arr(v.players).find(p => p.pid === pid) || {}).voted);
-    return `${oBar('Room ' + esc(v.code) + ' · round ' + esc(v.round))}${banner()}
+    const nv = +v.nVoted || 0, m = voters.length;
+    return `${oBar(roomT(`round ${r}`, `第 ${r} 輪`))}${banner()}
 ${peekHtml()}
-<h2>${v.revote ? 'Tie-break vote' : 'Who\'s the undercover?'}</h2>
-${v.note ? `<p class="on-red">${esc(v.note)}</p>` : ''}
+<h2>${v.revote ? T('Tie-break vote', '同票重投') : T('Who\'s the undercover?', '誰是臥底？')}</h2>
+${v.note === 'tie' ? `<p class="on-red">${tieNote(v)}</p>` : ''}
 ${body}
-<section class="panel"><p style="margin:0"><b>${esc(v.nVoted)} of ${voters.length}</b> votes in</p><div class="prog"><i style="width:${voters.length ? Math.round(v.nVoted / voters.length * 100) : 0}%"></i></div>
-${waiting.length ? `<p class="note">Still voting: ${waiting.map(pName).join(', ')}</p>` : ''}</section>
-${isHost() && v.nVoted > 0 ? '<button type="button" class="ghost" data-a="closevote">Close the vote now</button>' : ''}`;
+<section class="panel"><p style="margin:0">${T(`<b>${nv} of ${m}</b> votes in`, `已投 <b>${nv}/${m}</b> 票`)}</p><div class="prog"><i style="width:${m ? Math.round(nv / m * 100) : 0}%"></i></div>
+${waiting.length ? `<p class="note">${P('Still voting', '仍在投票')}: ${waiting.map(pName).join(', ')}</p>` : ''}</section>
+${isHost() && nv > 0 ? `<button type="button" class="ghost" data-a="closevote">${T('Close the vote now', '立即結束投票')}</button>` : ''}`;
   },
   out() {
-    const v = O.v, P = arr(v.players), op = P.find(p => p.pid === v.out);
+    const v = O.v, PL = arr(v.players), op = PL.find(p => p.pid === v.out), r = +v.round || 1;
     let top, body = '';
-    if (!op) top = `<div class="reveal r-civ">${agent('ag sm')}<span class="big">Nobody is out</span><span class="sub">${esc(v.note)}</span></div>`;
+    if (!op) top = `<div class="reveal r-civ">${agent('ag sm')}<span class="big">${T('Nobody is out', '沒有人出局')}</span><span class="sub">${T('Another tie, so nobody is out this round.', '再次同票，這輪沒有人出局。')}</span></div>`;
     else {
       top = revealHtml(op.name, ROLE[op.role] ? op.role : 'civ');
       if (op.role === 'white' && v.guess == null) {
-        body = v.out === v.me
-          ? `<form class="panel guess" id="ogf"><label for="gi"><b>One last chance.</b> What is the civilians' word?</label><div class="row"><input id="gi" autocomplete="off" maxlength="30" placeholder="Your guess"><button type="submit" class="go sm">Guess</button></div></form>`
-          : `<p class="on-red">Waiting for ${esc(op.name)} to guess the civilians' word…</p>`;
-      } else if (op.role === 'white') body = `<p class="on-red">“${esc(v.guess)}” isn't the word. The game goes on.</p>`;
+        body = v.out === v.me ? guessForm('ogf', T('One last chance.', '最後機會！'))
+          : `<p class="on-red">${T(`Waiting for ${esc(op.name)} to guess the civilians' word…`, `等待 ${esc(op.name)} 猜平民的詞…`)}</p>`;
+      } else if (op.role === 'white') {
+        body = wrongGuess(v.guess) + (isHost() ? `<button type="button" class="ghost" data-a="oguessok">${T('Actually, count it as correct', '其實算答對')}</button>` : '');
+      }
     }
-    const tally = arr(v.tally).length ? `<section class="panel"><p style="margin:0" class="note">Votes: ${arr(v.tally).map(t => esc(t[0]) + ' ' + esc(t[1])).join(' · ')}</p></section>` : '';
+    const tally = arr(v.tally).length ? `<section class="panel"><p style="margin:0" class="note">${P('Votes', '票數')}: ${arr(v.tally).map(t => esc(t[0]) + ' ' + esc(t[1])).join(' · ')}</p></section>` : '';
     const waitingGuess = op && op.role === 'white' && v.guess == null;
     let ctrl = '';
     if (isHost()) {
       const ending = H && !waitingGuess && hVerdict();
-      ctrl = `<button type="button" class="go" data-a="onext" ${waitingGuess ? 'disabled' : ''}>${ending ? 'See who won' : 'Start round ' + (+v.round + 1)}</button>`
-        + (waitingGuess ? '<button type="button" class="ghost" data-a="oskip">Skip the guess</button>' : '');
-    } else if (!waitingGuess) ctrl = `<p class="on-red">Waiting for ${hostName()} to continue.</p>`;
-    return `${oBar('Room ' + esc(v.code) + ' · round ' + esc(v.round))}${banner()}
+      ctrl = `<button type="button" class="go" data-a="onext" ${waitingGuess ? 'disabled' : ''}>${ending ? T('See who won', '看結果') : T(`Start round ${r + 1}`, `開始第 ${r + 1} 輪`)}</button>`
+        + (waitingGuess ? `<button type="button" class="ghost" data-a="oskip">${T('Skip the guess', '跳過猜詞')}</button>` : '');
+    } else if (!waitingGuess) ctrl = `<p class="on-red">${T(`Waiting for ${hostName()} to continue.`, `等待 ${hostName()} 繼續。`)}</p>`;
+    return `${oBar(roomT(`round ${r}`, `第 ${r} 輪`))}${banner()}
 ${top}${tally}${body}${ctrl}`;
   },
   over() {
-    const v = O.v, P = arr(v.players);
-    const [t, s, cls] = winText(v.winner, P.filter(p => p.alive && p.role !== 'civ').map(p => p.role));
-    return `${oBar('Room ' + esc(v.code) + ' · game over')}${banner()}${overHtml(t, s, cls, v.cw, v.uw, P)}
-${isHost() ? '<button type="button" class="go" data-a="ostart">Play again with new words</button><button type="button" class="ghost" data-a="olobby">Back to lobby</button>' : `<p class="on-red">Waiting for ${hostName()} to start another game.</p><button type="button" class="ghost" data-a="leave">Leave room</button>`}`;
+    const v = O.v, PL = arr(v.players);
+    const [t, s, cls] = winText(v.winner, PL.filter(p => p.alive && p.role !== 'civ').map(p => p.role));
+    return `${oBar(roomT('game over', '遊戲結束'))}${banner()}${overHtml(t, s, cls, v.cw, v.uw, PL)}
+${isHost() ? `<button type="button" class="go" data-a="ostart">${T('Play again with new words', '用新詞再玩一局')}</button><button type="button" class="ghost" data-a="olobby">${T('Back to lobby', '返回大廳')}</button>` : `<p class="on-red">${T(`Waiting for ${hostName()} to start another game.`, `等待 ${hostName()} 開始下一局。`)}</p><button type="button" class="ghost" data-a="leave">${T('Leave room', '離開房間')}</button>`}
+<div class="tools end">${langSwitch()}</div>`;
   }
 };
 const STATUS = {
-  connecting: ['Joining room…', 'Connecting to the host\'s phone.'],
-  nohost: ['Room not found', 'Check the code with the host. Their phone needs to have the game open.'],
-  neterr: ['Can\'t reach the connection server', 'Check your internet connection and try again.'],
-  busy: ['This game has already started', 'Ask the host to go back to the lobby, then try again.'],
-  full: ['This room is full', 'A room holds up to 12 players.'],
-  kicked: ['You were removed from the room', 'Ask the host if this was a mistake.'],
-  closed: ['The host ended the room', 'Thanks for playing!'],
-  nolib: ['Online play isn\'t available', 'The connection library didn\'t load. Check your internet and reload the page.'],
-  lost: ['Connection lost', 'Trying to reconnect to the host…'],
-  error: ['Couldn\'t open the room', 'Please try again in a moment.']
+  connecting: [['Joining room…', '正在加入房間…'], ['Connecting to the host\'s phone.', '正在連接房主的手機。']],
+  nohost: [['Room not found', '找不到房間'], ['Check the code with the host. Their phone needs to have the game open.', '請向房主確認房號，房主的手機要開著遊戲。']],
+  neterr: [['Can\'t reach the connection server', '連不上連線伺服器'], ['Check your internet connection and try again. If you\'re using a VPN, try turning it off.', '請檢查網絡後再試。如果開了 VPN，請試試關掉。']],
+  busy: [['This game has already started', '遊戲已經開始'], ['Ask the host to go back to the lobby, then try again.', '請房主返回大廳後再試。']],
+  full: [['This room is full', '房間已滿'], ['A room holds up to 12 players.', '每個房間最多 12 人。']],
+  kicked: [['You were removed from the room', '你已被移出房間'], ['Ask the host if this was a mistake.', '如果弄錯了，請問問房主。']],
+  closed: [['The host ended the room', '房主已結束房間'], ['Thanks for playing!', '多謝參與！']],
+  nolib: [['Online play isn\'t available', '暫時不能網上對戰'], ['The connection library didn\'t load. Check your internet and reload the page.', '連線元件載入失敗，請檢查網絡後重新載入頁面。']],
+  lost: [['Connection lost', '連線中斷'], ['Trying to reconnect to the host… If this keeps happening and you\'re using a VPN, try turning it off.', '正在重新連接房主…如果一直連不上而你開了 VPN，請試試關掉。']],
+  error: [['Couldn\'t open the room', '開房失敗'], ['Please try again in a moment.', '請稍後再試。']]
 };
 const vStatus = () => {
   const st = O.status, [t, s] = STATUS[st] || STATUS.connecting;
   const hostOpening = O.role === 'host' && st === 'connecting';
   const busy = st === 'connecting' || st === 'lost' || hostOpening;
   const retry = ['nohost', 'neterr', 'busy', 'full', 'lost', 'error'].includes(st);
+  const c = esc(O.code || '');
   return `<div class="status">${agent('ag' + (busy ? ' bob' : ''))}
-<h2>${hostOpening ? 'Opening room…' : esc(t)}</h2>
-<p class="on-red">${O.code ? 'Room ' + esc(O.code) + '. ' : ''}${esc(s)}</p>
-${retry ? '<button type="button" class="go" data-a="retry">Try again</button>' : ''}
-<button type="button" class="ghost" data-a="${O.role === 'host' ? 'leave' : 'gback'}">Back to start</button></div>`;
+<h2>${hostOpening ? T('Opening room…', '正在開房…') : T(t[0], t[1])}</h2>
+${c ? `<p class="on-red"><b>${P('Room', '房間')} ${c}</b></p>` : ''}
+<p class="on-red">${T(s[0], s[1])}</p>
+${retry ? `<button type="button" class="go" data-a="retry">${T('Try again', '再試一次')}</button>` : ''}
+<button type="button" class="ghost" data-a="${O.role === 'host' ? 'leave' : 'gback'}">${T('Back to start', '返回主頁')}</button></div>`;
 };
 const vOnline = () => {
   if (!O) return vHome();
@@ -763,30 +696,32 @@ const vOnline = () => {
 };
 
 /* ---------- Home and forms ---------- */
+const savedHost = () => { const hs = LS.get('wiu-host', null); return hs && hs.H && hs.H.ver === 2 && hs.H.code && Date.now() - hs.t < SIX_HOURS ? hs : null; };
 const vHome = () => {
-  const hs = LS.get('wiu-host', null), gs = LS.get('wiu-guest', null), now = Date.now();
-  const resumeHost = hs && hs.H && hs.H.code && now - hs.t < SIX_HOURS;
-  const resumeGuest = !resumeHost && gs && gs.code && now - gs.t < SIX_HOURS;
-  return `<header class="top">${agent('logo')}<h1>Who is the Undercover</h1></header>
-<p class="lead">Most of you share a secret word. The undercover gets a close but different one. Describe, bluff, vote, and catch them.</p>
-${resumeHost ? `<div class="resume"><span>Your room ${esc(hs.H.code)} is still open</span><button type="button" data-a="resumehost">Resume</button></div>` : ''}
-${resumeGuest ? `<div class="resume"><span>Rejoin room ${esc(gs.code)}?</span><button type="button" data-a="rejoin">Rejoin</button></div>` : ''}
+  const hs = savedHost(), gs = LS.get('wiu-guest', null);
+  const resumeGuest = !hs && gs && gs.code && Date.now() - gs.t < SIX_HOURS;
+  return `<div class="tools end">${langSwitch()}</div>
+<header class="top">${agent('logo')}<h1>${T('Who is the Undercover', '誰是臥底')}</h1></header>
+<p class="lead">${T('Most of you share a secret word. The undercover gets a close but different one. Describe, bluff, vote, and catch them.', '大部分人拿到同一個秘密詞，臥底的詞相似但不同。描述、偽裝、投票，把臥底揪出來！')}</p>
+${hs ? `<div class="resume"><span>${T(`Your room ${esc(hs.H.code)} is still open`, `你的房間 ${esc(hs.H.code)} 仍然開著`)}</span><button type="button" data-a="resumehost">${T('Resume', '返回')}</button></div>` : ''}
+${resumeGuest ? `<div class="resume"><span>${T(`Rejoin room ${esc(gs.code)}?`, `重新加入房間 ${esc(gs.code)}？`)}</span><button type="button" data-a="rejoin">${T('Rejoin', '重新加入')}</button></div>` : ''}
 <div class="menu">
-<button type="button" class="opt main" data-a="fhost"><b>Host a game</b><span>Everyone plays on their own phone. You get a room code to share.</span></button>
-<button type="button" class="opt" data-a="fjoin"><b>Join a game</b><span>Enter the 4-letter code from the host.</span></button>
-<button type="button" class="opt" data-a="local"><b>One phone, pass it round</b><span>No internet needed.</span></button>
-</div>${HOW}`;
+<button type="button" class="opt main" data-a="fhost"><b>${T('Host a game', '開房')}</b><span>${T('Everyone plays on their own phone. You get a room code to share.', '每人用自己的手機玩，你會得到房號分享給朋友。')}</span></button>
+<button type="button" class="opt" data-a="fjoin"><b>${T('Join a game', '加入遊戲')}</b><span>${T('Enter the 4-letter code from the host.', '輸入房主給你的 4 個英文字母房號。')}</span></button>
+<button type="button" class="opt" data-a="local"><b>${T('One phone, pass it round', '一部手機輪流傳')}</b><span>${T('No internet needed.', '不用上網。')}</span></button>
+</div>${howHtml()}`;
 };
+const FORM_ERR = { name: ['Please enter your name.', '請輸入名字。'], code: ['The room code has 4 letters.', '房號是 4 個英文字母。'] };
 const vForm = () => {
-  const join = form.kind === 'join';
-  return `<button type="button" class="link" data-a="home">← Back</button>
-<h2>${join ? 'Join a game' : 'Host a game'}</h2>
-<p class="on-red">${join ? 'Ask the host for the room code on their screen.' : 'You\'ll get a room code and a QR code for your friends. You play too.'}</p>
+  const join = form.kind === 'join', err = FORM_ERR[form.err];
+  return `<div class="tools"><button type="button" class="link" data-a="home">← ${T('Back', '返回')}</button>${langSwitch()}</div>
+<h2>${join ? T('Join a game', '加入遊戲') : T('Host a game', '開房')}</h2>
+<p class="on-red">${join ? T('Ask the host for the room code on their screen.', '向房主取得螢幕上的房號。') : T('You\'ll get a room code and a QR code for your friends. You play too.', '你會得到房號和 QR code 給朋友，你自己也會一起玩。')}</p>
 <form class="panel" id="${join ? 'jf' : 'hf'}" autocomplete="off">
-<label class="field" for="fn"><span>Your name</span><input id="fn" maxlength="16" value="${esc(form.name)}" placeholder="e.g. Chloe" required></label>
-${join ? `<label class="field" for="fc"><span>Room code</span><input id="fc" class="codein" maxlength="4" value="${esc(form.code)}" placeholder="ABCD" autocapitalize="characters" spellcheck="false" required></label>` : ''}
-<button type="submit" class="go">${join ? 'Join room' : 'Create room'}</button>
-${form.err ? `<p class="note" role="alert">${esc(form.err)}</p>` : ''}
+<label class="field" for="fn"><span>${T('Your name', '你的名字')}</span><input id="fn" maxlength="16" value="${esc(form.name)}" placeholder="${P('e.g. Chloe', '例如：阿欣')}" required></label>
+${join ? `<label class="field" for="fc"><span>${T('Room code', '房號')}</span><input id="fc" class="codein" maxlength="4" value="${esc(form.code)}" placeholder="ABCD" autocapitalize="characters" spellcheck="false" required></label>` : ''}
+<button type="submit" class="go">${join ? T('Join room', '加入房間') : T('Create room', '開房')}</button>
+${err ? `<p class="note" role="alert">${T(err[0], err[1])}</p>` : ''}
 </form>`;
 };
 
@@ -813,11 +748,12 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) return;
   const a = b.dataset.a;
-  // navigation
+  // language and navigation
+  if (a === 'lang') { const l = b.dataset.l; if (['both', 'zh', 'en'].includes(l)) { lang = l; LS.set('wiu-lang', l); setLangAttr(); render(); } return; }
   if (a === 'home') { mode = 'home'; form.err = ''; render(); return; }
   if (a === 'fhost' || a === 'fjoin') { form.kind = a === 'fhost' ? 'host' : 'join'; form.err = ''; mode = 'form'; render(); const f = document.getElementById('fn'); if (f && !f.value) f.focus(); return; }
   if (a === 'local') { if (!L) localInit(); L.screen = L.g && L.screen !== 'setup' ? L.screen : 'setup'; mode = 'local'; render(); return; }
-  if (a === 'resumehost') { const hs = LS.get('wiu-host', null); if (hs && hs.H) { H = hs.H; H.players.forEach(p => { p.on = p.pid === myPid; }); hostBegin(true); } return; }
+  if (a === 'resumehost') { const hs = savedHost(); if (hs) { H = hs.H; H.players.forEach(p => { p.on = p.pid === myPid; }); hostBegin(true); } return; }
   if (a === 'rejoin') { const gs = LS.get('wiu-guest', null); if (gs) guestStart(gs.code, gs.name || form.name || 'Player'); return; }
   // one-phone mode
   const g = L && L.g, i = +b.dataset.i;
@@ -836,21 +772,22 @@ app.addEventListener('click', e => {
     case 'lpick': g.pick = i; render(); return;
     case 'lelim': if (g.pick != null) { const p = g.players[g.pick]; p.alive = false; p.r = g.round; g.out = g.pick; g.pick = null; g.guess = null; L.screen = 'out'; render(); } return;
     case 'lundo': { const p = g.players[g.out]; p.alive = true; p.r = 0; g.pick = g.out; g.out = null; g.guess = null; L.screen = 'vote'; render(); } return;
+    case 'lguessok': if (g.guess != null) { g.guessOk = true; g.winner = 'white'; L.screen = 'over'; render(); } return;
     case 'lback': L.screen = 'describe'; render(); return;
     case 'lnext': lNext(); return;
     case 'ledit': L.g = null; L.screen = 'setup'; render(); return;
-    case 'lquit': armOrDo(b, 'Tap again to quit', () => { L.g = null; L.screen = 'setup'; mode = 'home'; render(); }); return;
+    case 'lquit': armOrDo(b, T('Tap again to quit', '再按一下離開'), () => { L.g = null; L.screen = 'setup'; mode = 'home'; render(); }); return;
   }
   // flip card (both modes)
   if (a === 'card') {
     if (mode === 'local') { g.shown = !g.shown; flipCard(g.shown, '[data-a=ldeal]', lGoText()); }
-    else if (O) { O.ui.shown = !O.ui.shown; flipCard(O.ui.shown, '[data-a=oseen]', O.ui.shown ? 'Got it, I\'m ready' : 'Reveal my word'); }
+    else if (O) { O.ui.shown = !O.ui.shown; flipCard(O.ui.shown, '[data-a=oseen]', O.ui.shown ? T('Got it, I\'m ready', '記住了，準備好') : T('Reveal my word', '顯示我的詞')); }
     return;
   }
   if (!O) return;
   // own-phone mode
   switch (a) {
-    case 'oseen': if (!O.ui.shown) { O.ui.shown = true; flipCard(true, '[data-a=oseen]', 'Got it, I\'m ready'); } else { O.ui.shown = false; send({ t: 'seen' }); } return;
+    case 'oseen': if (!O.ui.shown) { O.ui.shown = true; flipCard(true, '[data-a=oseen]', T('Got it, I\'m ready', '記住了，準備好')); } else { O.ui.shown = false; send({ t: 'seen' }); } return;
     case 'peek': O.ui.peek = !O.ui.peek; render(); clearTimeout(O.ui.pt); if (O.ui.peek) O.ui.pt = setTimeout(() => { if (O && O.ui.peek) { O.ui.peek = false; render(); } }, 4000); return;
     case 'opick': O.ui.pick = b.dataset.pid; render(); return;
     case 'ovote': if (O.ui.pick) { send({ t: 'vote', to: O.ui.pick }); O.ui.pick = null; } return;
@@ -864,6 +801,7 @@ app.addEventListener('click', e => {
     case 'closevote': send({ t: 'closevote' }); return;
     case 'onext': send({ t: 'next' }); return;
     case 'oskip': send({ t: 'next', skip: true }); return;
+    case 'oguessok': send({ t: 'guessok' }); return;
     case 'olobby': send({ t: 'lobby' }); return;
     case 'share': share(b); return;
     case 'reconnect': O.tries = 0; guestConnect(); return;
@@ -873,24 +811,24 @@ app.addEventListener('click', e => {
       return;
     case 'gback': guestLeave(); return;
     case 'leave':
-      if (O.role === 'host') armOrDo(b, 'Tap again to end', hostEnd);
-      else armOrDo(b, 'Tap again to leave', guestLeave);
+      if (O.role === 'host') armOrDo(b, T('Tap again to end', '再按一下結束'), hostEnd);
+      else armOrDo(b, T('Tap again to leave', '再按一下離開'), guestLeave);
       return;
   }
 });
-const armOrDo = (b, text, fn) => {
+const armOrDo = (b, html, fn) => {
   if (b.dataset.arm) { fn(); return; }
-  const old = b.textContent;
-  b.dataset.arm = '1'; b.textContent = text;
-  setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = old; } }, 3000);
+  const old = b.innerHTML;
+  b.dataset.arm = '1'; b.innerHTML = html;
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.innerHTML = old; } }, 3000);
 };
 const share = async b => {
-  const url = inviteUrl();
-  try { if (navigator.share) { await navigator.share({ title: 'Who is the Undercover', text: 'Join my game! Room code ' + O.code, url }); return; } }
+  const url = inviteUrl(), old = b.innerHTML;
+  try { if (navigator.share) { await navigator.share({ title: P('Who is the Undercover', '誰是臥底'), text: P('Join my game! Room code ', '一齊玩誰是臥底！房號 ') + O.code, url }); return; } }
   catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; }
+  try { await navigator.clipboard.writeText(url); b.innerHTML = T('Link copied', '已複製連結'); }
   catch (e) { b.textContent = url; }
-  setTimeout(() => { if (b.isConnected) b.textContent = 'Share invite link'; }, 2500);
+  setTimeout(() => { if (b.isConnected) b.innerHTML = old; }, 2500);
 };
 app.addEventListener('input', e => {
   const t = e.target;
@@ -903,11 +841,11 @@ app.addEventListener('submit', e => {
   const f = e.target;
   if (f.id === 'hf' || f.id === 'jf') {
     const name = cleanName(document.getElementById('fn').value);
-    if (!name) { form.err = 'Please enter your name.'; render(); return; }
+    if (!name) { form.err = 'name'; render(); return; }
     form.name = name; LS.set('wiu-name', name);
     if (f.id === 'hf') { hostCreate(name); return; }
     const code = (document.getElementById('fc').value || '').toUpperCase().replace(/[^A-Z]/g, '');
-    if (code.length !== 4) { form.err = 'The room code has 4 letters.'; render(); return; }
+    if (code.length !== 4) { form.err = 'code'; render(); return; }
     form.code = code; form.err = '';
     guestStart(code, name);
     return;
@@ -918,7 +856,7 @@ app.addEventListener('submit', e => {
   if (!val) { inp.focus(); return; }
   if (f.id === 'lgf' && L && L.g) {
     L.g.guess = val;
-    if (norm(val) === norm(L.g.cw)) { L.g.winner = 'white'; L.screen = 'over'; }
+    if (guessMatches(val, L.g.cw)) { L.g.guessOk = true; L.g.winner = 'white'; L.screen = 'over'; }
     render();
   } else if (f.id === 'ogf') send({ t: 'guess', text: val });
 });
@@ -936,12 +874,12 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- Boot ---------- */
-if (params.get('debug') === '1') window.__wiu = { get O() { return O; }, get H() { return H; } };
+if (params.get('debug') === '1') window.__wiu = { get O() { return O; }, get H() { return H; }, get L() { return L; } };
 const room = (params.get('room') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 const saved = LS.get('wiu-guest', null);
 if (room.length === 4 && saved && saved.code === room && saved.name && Date.now() - saved.t < SIX_HOURS) guestStart(room, saved.name);
 else {
-  if (room.length === 4) { form = { kind: 'join', code: room, name: LS.get('wiu-name', '') }; mode = 'form'; }
+  if (room.length === 4) { form = { kind: 'join', code: room, name: LS.get('wiu-name', ''), err: '' }; mode = 'form'; }
   render();
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

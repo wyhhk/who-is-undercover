@@ -1,4 +1,4 @@
-/* VOICE occasion: a loud, friendly party game
+/* VOICE occasion: a loud, friendly party game, in Chinese and English
    IDEA a spy's secret word card, passed hand to hand or held on your own phone
    PICTURE the big flip card with a masked agent on its face; the card is the game
    COLOUR signal red ground, midnight ink, sun yellow for actions, white cards
@@ -9,7 +9,7 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"PingFang HK","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 #app{max-width:520px;margin:0 auto;padding:16px 16px 32px;min-height:100%;display:flex;flex-direction:column;gap:14px}
 h1{font-weight:800;font-size:clamp(32px,9vw,44px);line-height:1.04;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font-weight:800;font-size:clamp(26px,7.4vw,34px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
@@ -125,5 +125,22 @@ input{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius
 .how summary{cursor:pointer;font-weight:700;min-height:28px}
 .how ol{margin:10px 0 0;padding-left:20px}
 .how li{margin-bottom:6px}
+/* Bilingual: in 中英 mode the English sits in a smaller .en span under or beside the Chinese */
+.en{display:block;font-size:.84em;font-weight:500;opacity:.8;margin-top:1px}
+h1 .en,h2 .en{font-size:.5em;font-weight:600;letter-spacing:0;margin-top:6px;opacity:.85}
+.big .en{font-size:.42em;font-weight:600;margin-top:6px}
+.go .en{font-size:.78em;margin-top:0}
+button:not(.go):not(.opt):not(.flip) .en,.chip .en,.tag .en,summary .en,.lab .en,label span .en,.left .en,.set b .en,h3 .en,.resume .en{display:inline;margin-left:.35em;font-size:.82em}
+.opt b .en{font-size:.68em;font-weight:600;margin-top:2px}
+.bar>span .en{font-size:.86em}
+.tile b .en{font-size:.62em;font-weight:600}
+.room .ghost .en{display:block;margin:0}
+.flip .lab .en{display:inline;margin-left:.35em}
+.word-en{font-weight:700;font-size:clamp(20px,6vw,28px);line-height:1.1;opacity:.72;overflow-wrap:anywhere;text-wrap:balance}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:-4px}
+.tools.end{justify-content:flex-end}
+.langs{display:inline-flex;background:var(--card);border-radius:99px;padding:3px;gap:2px;flex:none}
+.langs button{min-height:40px;padding:4px 12px;border-radius:99px;background:transparent;font-weight:700;font-size:14px;color:var(--ink)}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 @media (max-width:370px){.room{grid-template-columns:minmax(0,1fr)}.qr{justify-self:center}}
 @media (prefers-reduced-motion:reduce){.flip,.sw::before,.sw::after,.prog i{transition:none}.bob{animation:none}}

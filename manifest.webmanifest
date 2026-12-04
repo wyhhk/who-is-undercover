@@ -1,7 +1,8 @@
 {
-  "name": "Who is the Undercover",
-  "short_name": "Undercover",
-  "description": "The party word game. Find the undercover hiding among you.",
+  "name": "誰是臥底 Who is the Undercover",
+  "short_name": "誰是臥底",
+  "description": "誰是臥底：中英對照派對遊戲。The party word game in Chinese and English.",
+  "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

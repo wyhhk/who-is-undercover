@@ -1,6 +1,6 @@
 /* Offline support: app files are cached on first visit, so one-phone mode works with no connection. */
-const CACHE = 'wiu-v2';
-const FILES = ['./', './index.html', './style.css', './app.js', './vendor/peerjs.min.js', './vendor/qrcode.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'wiu-v3';
+const FILES = ['./', './index.html', './style.css', './app.js', './words.js', './vendor/peerjs.min.js', './vendor/qrcode.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
