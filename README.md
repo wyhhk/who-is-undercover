@@ -28,11 +28,32 @@ Every phone chooses its own language with the switch at the top: **中英** (Chi
 - Own-phone mode uses [PeerJS](https://peerjs.com/) (WebRTC). The host's phone is the referee: it deals the words and sends each player only their own word. PeerJS's free public server is used only to help phones find each other.
 - The host's phone needs to keep the game open during play. If a player's connection drops, their phone reconnects on its own. Some VPNs block the connection; turning the VPN off fixes it.
 
+## Security 安全
+
+The game is a web page, so it runs inside the browser's sandbox: it can't install anything, read photos or files, or use the camera, microphone or location. It never asks for any of these, or for passwords or downloads. If a page claiming to be this game ever does, don't allow it.
+
+Protections built in:
+
+- **Strict Content Security Policy.** The page may only run its own scripts and styles from this site and may only connect to this site and the PeerJS connection server. Even if someone slipped code into a player name, the browser would refuse to run it.
+- **No outside code at runtime.** PeerJS, the QR library and the Rubik font are copies kept in this repo (no CDNs, no Google Fonts), and `no-referrer` stops room codes leaking to other sites.
+- **Everything from other phones is treated as text.** Names and guesses are escaped before display; names are cut to 16 characters and stripped of hidden or direction-changing characters.
+- **Checked connections.** The host accepts only plain-JSON links with a valid player ID, checks every vote and action, and cuts off a phone that floods it with messages.
+- **Each phone gets only its own word.** The host never sends other players' words or roles until the game is over.
+- **Test switches only work on a developer's own computer.** Options for a local test server and the debug hook are ignored on the real site, so a doctored invite link can't redirect a phone to someone else's server.
+- **No framing.** The game refuses to run inside another site's frame.
+
+Things to keep in mind:
+
+- Players connected in a game can see each other's IP addresses (a normal part of phone-to-phone links), and the free PeerJS server sees room IDs. Play with people you know.
+- Room codes are 4 letters. If a stranger joins your lobby, remove them with × before starting; nobody can join once the game has started.
+- The biggest risk is someone changing this repo. Turn on two-factor sign-in for the GitHub account, and keep the Claude GitHub App limited to this repository.
+
 ## Testing with a local server
 
-Run a PeerJS server (`npx peerjs --port 9000 --host 127.0.0.1`) and open the page with `?ph=127.0.0.1&pp=9000&ps=0&ice=0`.
+Run a PeerJS server (`npx peerjs --port 9000 --host 127.0.0.1`), serve the site from `localhost`, and open it with `?ph=127.0.0.1&pp=9000&ps=0&ice=0`. Add `ws://127.0.0.1:9000 http://127.0.0.1:9000` to `connect-src` in a test copy of `index.html`. These switches are ignored anywhere other than `localhost`.
 
 ## Third-party code
 
-- `vendor/peerjs.min.js`: PeerJS 1.5.4, MIT License, © Michelle Bu and Eric Zhang.
+- `vendor/peerjs.min.js`: PeerJS 1.5.5, MIT License, © Michelle Bu and Eric Zhang.
 - `vendor/qrcode.js`: qrcode-generator 1.4.4 by Kazuhiko Arase, MIT License.
+- `fonts/`: Rubik by Hubert and Fischer, SIL Open Font License 1.1 (see `fonts/OFL.txt`).

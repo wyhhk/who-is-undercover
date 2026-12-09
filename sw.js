@@ -1,6 +1,6 @@
 /* Offline support: app files are cached on first visit, so one-phone mode works with no connection. */
-const CACHE = 'wiu-v3';
-const FILES = ['./', './index.html', './style.css', './app.js', './words.js', './vendor/peerjs.min.js', './vendor/qrcode.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'wiu-v4';
+const FILES = ['./', './index.html', './style.css', './app.js', './words.js', './vendor/peerjs.min.js', './vendor/qrcode.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './fonts/rubik-latin-400-normal.woff2', './fonts/rubik-latin-500-normal.woff2', './fonts/rubik-latin-700-normal.woff2', './fonts/rubik-latin-800-normal.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -14,17 +14,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) {
-    if (url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com') {
-      e.respondWith(caches.open(CACHE).then(async c => {
-        const hit = await c.match(req);
-        if (hit) return hit;
-        try { const res = await fetch(req); if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }
-        catch (err) { return Response.error(); }
-      }));
-    }
-    return;
-  }
+  if (url.origin !== location.origin) return; // only this site's own files are cached
   // Network first so updates arrive; fall back to the cached copy when offline.
   e.respondWith(
     fetch(req).then(res => {

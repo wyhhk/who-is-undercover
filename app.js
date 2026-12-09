@@ -19,6 +19,9 @@ const LS = {
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* storage off */ } }
 };
 const app = document.getElementById('app');
+// Refuse to run inside another site's frame (stops click-tricking through an invisible overlay).
+if (window.self !== window.top) { app.textContent = '請直接打開遊戲網址。Please open the game directly.'; return; }
+const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -30,7 +33,9 @@ const norm = s => {
 const guessMatches = (g, w) => { const n = norm(g); return !!n && !!w && (n === norm(w.en) || n === norm(w.zh)); };
 const suggest = n => n >= 10 ? 3 : n >= 6 ? 2 : 1;
 const maxInf = n => Math.floor((n - 1) / 2);
-const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+// Names: no control or direction-override characters (they can disguise text), single spaces, 16 characters max.
+const cleanName = n => String(n || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+const validPid = p => typeof p === 'string' && /^[a-z0-9]{6,24}$/.test(p);
 const newCode = () => Array.from({ length: 4 }, () => CODE_CH[rnd(CODE_CH.length)]).join('');
 const agent = c => `<svg class="${c}" viewBox="0 0 200 200" aria-hidden="true"><use href="#agent"/></svg>`;
 const arr = a => Array.isArray(a) ? a : [];
@@ -38,8 +43,10 @@ const params = new URLSearchParams(location.search);
 const TEST_KEYS = ['ph', 'pp', 'ps', 'path', 'ice'];
 const peerOpts = () => {
   const o = { debug: 0 };
-  if (params.get('ph')) { o.host = params.get('ph'); o.port = +params.get('pp') || 9000; o.path = params.get('path') || '/'; o.secure = params.get('ps') === '1'; }
-  if (params.get('ice') === '0') o.config = { iceServers: [] };
+  // Test-only switches (a local connection server), honoured only when the game runs on this computer,
+  // so a doctored invite link can't send a phone to someone else's connection server.
+  if (IS_LOCAL && params.get('ph')) { o.host = params.get('ph'); o.port = +params.get('pp') || 9000; o.path = params.get('path') || '/'; o.secure = params.get('ps') === '1'; }
+  if (IS_LOCAL && params.get('ice') === '0') o.config = { iceServers: [] };
   return o;
 };
 const myPid = (() => {
@@ -261,6 +268,8 @@ const uniqueName = (name, pid) => {
   while (H.players.some(p => p.pid !== pid && p.name.toLowerCase() === n.toLowerCase())) n = name + ' ' + k++;
   return n;
 };
+// Each phone may send at most 40 messages every 2 seconds; a phone that keeps flooding is disconnected.
+const limiter = () => { let n = 0, t0 = Date.now(), strikes = 0; return () => { const now = Date.now(); if (now - t0 > 2000) { t0 = now; n = 0; } if (++n <= 40) return true; strikes++; return strikes > 200 ? null : false; }; };
 const hostSave = () => LS.set('wiu-host', { H, t: Date.now() });
 const hostCreate = name => {
   H = { ver: 2, code: newCode(), gid: 0, phase: 'lobby', players: [{ pid: myPid, name: name, role: null, alive: true, r: 0, seen: false, on: true }], uc: 1, white: false, used: LS.get('wiu-used-online', []), round: 0, order: [], cw: null, uw: null, cat: null, cands: [], voters: [], votes: {}, revote: false, out: null, guess: null, guessOk: null, winner: null, note: '', tally: null };
@@ -283,7 +292,9 @@ const hostOpen = tries => {
   peer = p;
   p.on('open', () => { if (peer === p) { O.status = 'open'; render(); } });
   p.on('connection', c => {
-    c.on('data', d => hostOnData(c, d));
+    if (c.serialization !== 'json') { try { c.close(); } catch (e) { /* ignore */ } return; } // plain JSON only
+    const ok = limiter();
+    c.on('data', d => { const r = ok(); if (r) hostOnData(c, d); else if (r === null) { try { c.close(); } catch (e) { /* ignore */ } } });
     c.on('close', () => hostOnClose(c));
     c.on('error', () => hostOnClose(c));
   });
@@ -304,8 +315,8 @@ const hostOpen = tries => {
 const hostOnData = (c, d) => {
   if (!d || typeof d !== 'object' || !H) return;
   if (d.t === 'hello') {
-    const pid = String(d.pid || '').slice(0, 40), name = cleanName(d.name);
-    if (!pid || pid === myPid) return;
+    const pid = d.pid, name = cleanName(d.name);
+    if (!validPid(pid) || pid === myPid) return;
     let p = H.players.find(x => x.pid === pid);
     if (p) {
       const old = conns.get(pid);
@@ -408,7 +419,7 @@ const act = (pid, d) => {
     if (H.phase === 'lobby' && t === 'ucm') { H.uc--; fixCounts(H, H.players.length); }
     else if (H.phase === 'lobby' && t === 'ucp') { H.uc++; fixCounts(H, H.players.length); }
     else if (H.phase === 'lobby' && t === 'white') { H.white = !H.white; fixCounts(H, H.players.length); }
-    else if (H.phase === 'lobby' && t === 'kick' && d.pid !== myPid) {
+    else if (H.phase === 'lobby' && t === 'kick' && validPid(d.pid) && d.pid !== myPid) {
       const c = conns.get(d.pid);
       if (c) { try { c.send({ t: 'kicked' }); } catch (e) { /* ignore */ } setTimeout(() => { try { c.close(); } catch (e) { /* ignore */ } }, 400); conns.delete(d.pid); }
       H.players = H.players.filter(x => x.pid !== d.pid); fixCounts(H, H.players.length);
@@ -477,7 +488,7 @@ const guestConnect = () => {
   const dial = () => {
     if (!O || O.role !== 'guest') return;
     if (gConn) { const old = gConn; gConn = null; try { old.close(); } catch (e) { /* ignore */ } }
-    const c = peer.connect(PREFIX + O.code, { reliable: true });
+    const c = peer.connect(PREFIX + O.code, { reliable: true, serialization: 'json' });
     gConn = c;
     const t = setTimeout(() => { if (gConn === c && !c.open) guestLost(); }, 12000);
     c.on('open', () => { clearTimeout(t); O.tries = 0; c.send({ t: 'hello', pid: myPid, name: O.name }); });
@@ -509,7 +520,7 @@ const guestLost = () => {
 };
 const guestOnData = d => {
   if (!d || typeof d !== 'object' || !O) return;
-  if (d.t === 'state' && d.v && typeof d.v === 'object') { O.v = d.v; O.status = 'open'; onView(); render(); }
+  if (d.t === 'state' && d.v && typeof d.v === 'object' && !Array.isArray(d.v)) { O.v = d.v; O.status = 'open'; onView(); renderSoon(); }
   else if (d.t === 'busy' || d.t === 'full') { O.status = d.t; render(); }
   else if (d.t === 'kicked' || d.t === 'closed') { O.status = d.t; LS.del('wiu-guest'); render(); }
 };
@@ -535,7 +546,7 @@ const inviteUrl = () => {
   const u = new URL(location.href);
   const q = new URLSearchParams();
   q.set('room', O.code);
-  TEST_KEYS.forEach(k => { if (params.get(k)) q.set(k, params.get(k)); });
+  if (IS_LOCAL) TEST_KEYS.forEach(k => { if (params.get(k)) q.set(k, params.get(k)); });
   return u.origin + u.pathname + '?' + q.toString();
 };
 const qrSvg = text => {
@@ -572,13 +583,13 @@ const OV = {
 <h2>${T('You\'re in!', '你已加入！')}</h2>
 <p class="on-red">${T(`Waiting for ${hostName()} to start the game. Keep this page open.`, `等待 ${hostName()} 開始遊戲，請保持這個頁面開著。`)}</p>
 <section class="panel"><h3>${T('Players', '玩家')} <span class="chip c-civ">${n}</span></h3>${players}</section>
-<section class="panel"><p class="note" style="margin:0">${T(`${uc} undercover${uc > 1 ? 's' : ''} · Mr. White ${v.white ? 'on' : 'off'}`, `${uc} 個臥底 · 白板${v.white ? '開' : '關'}`)}</p></section>${howHtml()}`;
+<section class="panel"><p class="note flush">${T(`${uc} undercover${uc > 1 ? 's' : ''} · Mr. White ${v.white ? 'on' : 'off'}`, `${uc} 個臥底 · 白板${v.white ? '開' : '關'}`)}</p></section>${howHtml()}`;
     }
     const url = inviteUrl();
     return `${oBar(O.status === 'open' ? T('Room open', '房間已開') : T('Opening room…', '正在開房…'))}
 <div class="tools end">${langSwitch()}</div>
 <h2>${T('Invite your friends', '邀請朋友')}</h2>
-<section class="panel"><div class="room"><div><p class="note" style="margin:0 0 6px">${P('Room code', '房號')}</p><div class="code">${esc(v.code)}</div><button type="button" class="ghost" data-a="share">${T('Share invite link', '分享邀請連結')}</button></div><div class="qr" role="img" aria-label="${P('QR code for the invite link', '邀請連結 QR code')}">${qrSvg(url)}</div></div>
+<section class="panel"><div class="room"><div><p class="note flush-b">${P('Room code', '房號')}</p><div class="code">${esc(v.code)}</div><button type="button" class="ghost" data-a="share">${T('Share invite link', '分享邀請連結')}</button></div><div class="qr" role="img" aria-label="${P('QR code for the invite link', '邀請連結 QR code')}">${qrSvg(url)}</div></div>
 <p class="note">${T('Friends scan the QR code, or open the game and tap Join with this code.', '朋友掃描 QR code，或打開遊戲按「加入遊戲」輸入房號。')}</p></section>
 <section class="panel"><h3>${T('Players', '玩家')} <span class="chip c-civ">${n}</span></h3>${players}${n < 3 ? `<p class="note">${T('Waiting for at least 3 players.', '最少要 3 人才可開始。')}</p>` : ''}</section>
 <section class="panel">${settingsHtml(n, v.uc, v.white, 'o')}${bankHtml(v.left)}</section>
@@ -595,7 +606,7 @@ ${cardHtml(`<b class="who">${T('Tap to reveal', '按一下顯示')}</b><span cla
     return `${oBar(roomT('getting ready', '準備中'))}${banner()}
 ${peekHtml()}
 <h2>${T('Waiting for everyone', '等待其他人')}</h2>
-<section class="panel"><p style="margin:0">${T(`<b>${ready} of ${n}</b> have seen their word`, `<b>${ready}/${n}</b> 人已看詞`)}</p><div class="prog"><i style="width:${n ? Math.round(ready / n * 100) : 0}%"></i></div>
+<section class="panel"><p class="flush">${T(`<b>${ready} of ${n}</b> have seen their word`, `<b>${ready}/${n}</b> 人已看詞`)}</p><div class="prog"><i data-w="${n ? Math.round(ready / n * 100) : 0}"></i></div>
 ${plist(PL, p => p.seen ? `<span class="chip c-ok">${P('Ready', '準備好')}</span>` : `<span class="note">${P('Looking…', '查看中…')}</span>`)}</section>
 ${isHost() ? `<button type="button" class="ghost" data-a="skipwait">${T('Start the round anyway', '直接開始這一輪')}</button>` : ''}`;
   },
@@ -617,9 +628,9 @@ ${isHost() ? `<button type="button" class="go" data-a="openvote">${T('Everyone\'
       const pick = O.ui.pick, pk = pick ? pName(pick) : '';
       body = `<div class="grid">${cands.filter(c => c !== v.me).map(c => `<button type="button" class="pl" data-a="opick" data-pid="${esc(c)}" aria-pressed="${pick === c}">${pName(c)}</button>`).join('')}</div>
 <button type="button" class="go" data-a="ovote" ${pick ? '' : 'disabled'}>${pick ? T(`Vote for ${pk}`, `投 ${pk}`) : T('Pick a player', '揀一位玩家')}</button>`;
-    } else if (v.myVote) body = `<section class="panel"><p style="margin:0">${T(`You voted for <b>${pName(v.myVote)}</b>. Waiting for the others.`, `你投了 <b>${pName(v.myVote)}</b>，等待其他人。`)}</p></section>`;
-    else if (!me.alive) body = `<section class="panel"><p style="margin:0">${T('You\'re out, so you can\'t vote this time. Enjoy the show.', '你已出局，這次不能投票，安心看戲吧。')}</p></section>`;
-    else body = `<section class="panel"><p style="margin:0">${T('You\'re in the tie. Make your case while the others vote.', '你在同票之中，趁其他人投票時為自己辯護吧。')}</p></section>`;
+    } else if (v.myVote) body = `<section class="panel"><p class="flush">${T(`You voted for <b>${pName(v.myVote)}</b>. Waiting for the others.`, `你投了 <b>${pName(v.myVote)}</b>，等待其他人。`)}</p></section>`;
+    else if (!me.alive) body = `<section class="panel"><p class="flush">${T('You\'re out, so you can\'t vote this time. Enjoy the show.', '你已出局，這次不能投票，安心看戲吧。')}</p></section>`;
+    else body = `<section class="panel"><p class="flush">${T('You\'re in the tie. Make your case while the others vote.', '你在同票之中，趁其他人投票時為自己辯護吧。')}</p></section>`;
     const waiting = voters.filter(pid => !(arr(v.players).find(p => p.pid === pid) || {}).voted);
     const nv = +v.nVoted || 0, m = voters.length;
     return `${oBar(roomT(`round ${r}`, `第 ${r} 輪`))}${banner()}
@@ -627,7 +638,7 @@ ${peekHtml()}
 <h2>${v.revote ? T('Tie-break vote', '同票重投') : T('Who\'s the undercover?', '誰是臥底？')}</h2>
 ${v.note === 'tie' ? `<p class="on-red">${tieNote(v)}</p>` : ''}
 ${body}
-<section class="panel"><p style="margin:0">${T(`<b>${nv} of ${m}</b> votes in`, `已投 <b>${nv}/${m}</b> 票`)}</p><div class="prog"><i style="width:${m ? Math.round(nv / m * 100) : 0}%"></i></div>
+<section class="panel"><p class="flush">${T(`<b>${nv} of ${m}</b> votes in`, `已投 <b>${nv}/${m}</b> 票`)}</p><div class="prog"><i data-w="${m ? Math.round(nv / m * 100) : 0}"></i></div>
 ${waiting.length ? `<p class="note">${P('Still voting', '仍在投票')}: ${waiting.map(pName).join(', ')}</p>` : ''}</section>
 ${isHost() && nv > 0 ? `<button type="button" class="ghost" data-a="closevote">${T('Close the vote now', '立即結束投票')}</button>` : ''}`;
   },
@@ -644,7 +655,7 @@ ${isHost() && nv > 0 ? `<button type="button" class="ghost" data-a="closevote">$
         body = wrongGuess(v.guess) + (isHost() ? `<button type="button" class="ghost" data-a="oguessok">${T('Actually, count it as correct', '其實算答對')}</button>` : '');
       }
     }
-    const tally = arr(v.tally).length ? `<section class="panel"><p style="margin:0" class="note">${P('Votes', '票數')}: ${arr(v.tally).map(t => esc(t[0]) + ' ' + esc(t[1])).join(' · ')}</p></section>` : '';
+    const tally = arr(v.tally).length ? `<section class="panel"><p class="note flush">${P('Votes', '票數')}: ${arr(v.tally).map(t => esc(t[0]) + ' ' + esc(t[1])).join(' · ')}</p></section>` : '';
     const waitingGuess = op && op.role === 'white' && v.guess == null;
     let ctrl = '';
     if (isHost()) {
@@ -726,6 +737,8 @@ ${err ? `<p class="note" role="alert">${T(err[0], err[1])}</p>` : ''}
 };
 
 /* ---------- Render ---------- */
+let renderT = null;
+const renderSoon = () => { if (!renderT) renderT = setTimeout(() => { renderT = null; render(); }, 60); };
 const render = () => {
   const keep = {}, ae = document.activeElement, focusId = ae && ae.id && app.contains(ae) ? ae.id : null;
   app.querySelectorAll('input[id]').forEach(i => { keep[i.id] = i.value; });
@@ -735,6 +748,7 @@ const render = () => {
   else if (mode === 'local') html = (LV[L.screen] || LV.setup)();
   else html = vOnline();
   app.innerHTML = html;
+  app.querySelectorAll('[data-w]').forEach(el => { el.style.width = Math.max(0, Math.min(100, +el.dataset.w || 0)) + '%'; });
   const key = mode + ':' + (mode === 'local' ? L.screen + (L.g ? L.g.deal : '') : mode === 'online' && O ? (O.v ? O.v.phase + O.v.gid + O.v.round + (O.v.revote ? 'r' : '') : O.status) : form.kind);
   if (key !== lastKey) { window.scrollTo(0, 0); lastKey = key; }
   else {
@@ -874,7 +888,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- Boot ---------- */
-if (params.get('debug') === '1') window.__wiu = { get O() { return O; }, get H() { return H; }, get L() { return L; } };
+if (IS_LOCAL && params.get('debug') === '1') window.__wiu = { get O() { return O; }, get H() { return H; }, get L() { return L; } };
 const room = (params.get('room') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 const saved = LS.get('wiu-guest', null);
 if (room.length === 4 && saved && saved.code === room && saved.name && Date.now() - saved.t < SIX_HOURS) guestStart(room, saved.name);

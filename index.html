@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>誰是臥底 Who is the Undercover</title>
 <meta name="description" content="誰是臥底：中英對照派對遊戲，一部手機或每人一部手機都可以玩。The party word game in Chinese and English.">
@@ -11,13 +13,10 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="誰是臥底">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<svg class="sprites" width="0" height="0" aria-hidden="true" focusable="false">
 <defs>
 <clipPath id="cc"><circle cx="100" cy="100" r="96"/></clipPath>
 <symbol id="agent" viewBox="0 0 200 200">
@@ -46,7 +45,7 @@
 </defs>
 </svg>
 <main id="app"><p class="lead">載入中… Loading…</p></main>
-<noscript><p style="padding:16px">請開啟 JavaScript 才能玩。This game needs JavaScript turned on.</p></noscript>
+<noscript><p class="noscript">請開啟 JavaScript 才能玩。This game needs JavaScript turned on.</p></noscript>
 <script src="vendor/peerjs.min.js" defer></script>
 <script src="vendor/qrcode.js" defer></script>
 <script src="words.js" defer></script>
